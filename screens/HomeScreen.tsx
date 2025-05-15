@@ -1,0 +1,223 @@
+import React, { useState, useEffect } from 'react';
+import { View, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { Appbar, Card, Title, Paragraph, Text, Menu, Button } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
+import { styles } from '../styles/home';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../navigation/RootStackParamList';
+import Carousel from 'react-native-reanimated-carousel';
+import { getSuppliers, getProducts } from '../services/middleware/mongodb-api-connections';
+import { Supplier } from '../models/Supplier';
+import { Product } from '../models/Product';
+import WeatherWidget from "./accuweather_widget";
+
+type HomeScreenNavigationProp = StackNavigationProp<
+  RootStackParamList,
+  'ProductDetail' | 'SupplierDetail' | 'SupplierList' | 'SupplierRegistration'
+>;
+
+const { width: screenWidth } = Dimensions.get('window');
+
+const HomeScreen: React.FC = () => {
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Buscar fornecedores e produtos ao montar o componente
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const suppliersData = await getSuppliers();
+        const productsData = await getProducts();
+
+        // Verifique se os dados são arrays
+        if (!Array.isArray(suppliersData)) {
+          throw new Error('Dados de fornecedores não são um array');
+        }
+        if (!Array.isArray(productsData)) {
+          throw new Error('Dados de produtos não são um array');
+        }
+
+        setSuppliers(suppliersData);
+        setProducts(productsData);
+      } catch (error) {
+        setError('Erro ao carregar dados. Tente novamente mais tarde.');
+        console.error('Erro ao buscar dados:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return <Text>Carregando...</Text>;
+  }
+
+  if (error) {
+    return <Text>{error}</Text>;
+  }
+
+  // Verifique se suppliers é um array antes de usar slice
+  const displayedSuppliers = Array.isArray(suppliers) ? suppliers.slice(0, 2) : [];
+
+
+  const openMenu = () => setMenuVisible(true);
+  const closeMenu = () => setMenuVisible(false);
+
+  const renderProduct = ({ item }: { item: Product }) => (
+    <TouchableOpacity onPress={() => navigateToProductDetail(item)}>
+      <Card style={styles.productCard} key={item._id}>
+        <Card.Cover source={{ uri: item.productImage }} style={styles.productImage} />
+        <Card.Content>
+          <Title>{item.productName}</Title>
+          <Paragraph>{item.productDescription}</Paragraph>
+        </Card.Content>
+      </Card>
+    </TouchableOpacity>
+  );
+
+
+
+  const navigateToSupplierList = () => {
+    navigation.navigate('SupplierList');
+  };
+
+  const navigateToProductList = () => {
+    navigation.navigate('ProductList');
+  };
+
+  const navigateToProductDetail = (product: Product) => {
+    navigation.navigate('ProductDetail', {
+      productId: product._id,
+      productName: product.productName,
+      productDescription: product.productDescription,
+      productPrice: product.productPrice,
+      productImage: product.productImage,
+      productQuantity: product.quantity,
+    });
+  };
+
+
+  const navigateToProductRegistration = () => {
+    navigation.navigate('ProductRegistration');
+  };
+
+  const navigateToSupplierDetail = (supplier: any) => {
+    navigation.navigate('SupplierDetail', {
+      supplierId: supplier._id,
+      supplierName: supplier.name,
+      supplierCNPJ: supplier.cnpj,
+      supplierPhone: supplier.phone,
+      supplierEmail: supplier.email,
+      supplierImage: supplier.image,
+    });
+  };
+
+  const navigateToSupplierRegister = () => {
+    navigation.navigate('SupplierRegistration');
+  };
+
+  const navigateToRealTimeMonitor = () => {
+    navigation.navigate('RealTimeMonitor');
+  };
+
+  const navigateToCreditManagement = () => {
+    navigation.navigate('CreditManagement');
+  };
+
+  const navigateToOrderDetails = () => {
+    navigation.navigate('OrderDetails');
+  };
+
+  const navigateToOrderList = () => {
+    navigation.navigate('OrderList');
+  };
+
+  const navigateToProductListForTrace = () => {
+    navigation.navigate('ProductListForTrace');
+  };
+
+  const navigateToCertificationProductiveChain = () => {
+    navigation.navigate('CertificationProductiveChain');
+  };
+
+  const navigateToPrecisionAgriculture = () => {
+    navigation.navigate('PrecisionAgriculture');
+  };
+
+  const navigateToOptions = () => {
+    navigation.navigate('Options');
+  };
+
+  return (
+    <>
+      <Appbar.Header elevated>
+        <Menu
+          visible={menuVisible}
+          onDismiss={closeMenu}
+          anchor={<Appbar.Action icon="menu" color="black" onPress={openMenu} />}
+        >
+          <Menu.Item onPress={navigateToSupplierList} title="Consultar Fornecedores" />
+          <Menu.Item onPress={navigateToSupplierRegister} title="Cadastrar Fornecedor" />
+          <Menu.Item onPress={navigateToProductList} title="Consultar Produtos" />
+          <Menu.Item onPress={navigateToProductRegistration} title="Cadastrar Produto" />
+          <Menu.Item onPress={navigateToRealTimeMonitor} title="Monitoramento em Tempo Real" />
+          <Menu.Item onPress={navigateToCreditManagement} title="Gestão de Crédito Automatizada" />
+          <Menu.Item onPress={navigateToOrderDetails} title="Detalhes do Pedido" />
+          <Menu.Item onPress={navigateToOrderList} title="Lista de Pedidos" />
+          <Menu.Item onPress={navigateToProductListForTrace} title="Rastreamento de Produtos" />
+          <Menu.Item onPress={navigateToCertificationProductiveChain} title="Certificação de Cadeia Produtiva" />
+          <Menu.Item onPress={navigateToPrecisionAgriculture} title="Agricultura de Precisão com IA" />
+          <Menu.Item onPress={navigateToOptions} title="Opções" />
+        </Menu>
+        <Appbar.Content title="Menu Principal" />
+      </Appbar.Header>
+
+      <ScrollView contentContainerStyle={styles.container}>
+        {/* Novo widget de clima */}
+        <View style={styles.weatherContainer}>
+          <WeatherWidget />
+        </View>
+
+        <Text style={styles.sectionTitle}>Fornecedores em Destaque</Text>
+        <View style={styles.supplierGrid}>
+          {displayedSuppliers.map((supplier) => (
+            <TouchableOpacity
+              key={supplier.id}
+              onPress={() => navigateToSupplierDetail(supplier)}
+            >
+              <Card style={styles.supplierCard}>
+                <Card.Cover source={{ uri: supplier.supplierImage }} style={styles.supplierImage} />
+                <Card.Content>
+                  <Title>{supplier.supplierName}</Title>
+                </Card.Content>
+              </Card>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Button mode="text" onPress={navigateToSupplierList} style={styles.viewMoreButton}>
+          <Text>Ver mais</Text>
+        </Button>
+
+        <Text style={styles.sectionTitle}>Produtos em Destaque</Text>
+        <Carousel
+          data={products}
+          renderItem={renderProduct}
+          width={screenWidth}
+          height={200}
+          loop
+        />
+      </ScrollView>
+    </>
+  );
+};
+
+
+export default HomeScreen;
