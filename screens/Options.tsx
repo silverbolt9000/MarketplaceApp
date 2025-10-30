@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, Switch, Button, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Geolocation from '@react-native-community/geolocation';
+import { styles } from '../styles/options';
+import { useNavigation } from '@react-navigation/native';
 
 const Options: React.FC = () => {
     const [city, setCity] = useState('');
     const [useGPS, setUseGPS] = useState(false);
+    const navigation = useNavigation<any>();
 
     // Carrega as configurações salvas ao abrir a tela
     useEffect(() => {
@@ -20,9 +23,23 @@ const Options: React.FC = () => {
 
     // Salva as configurações quando o usuário altera
     const saveSettings = async () => {
+        console.log('Salvando configurações:', { city, useGPS });
         await AsyncStorage.setItem('weatherCity', city);
         await AsyncStorage.setItem('useGPS', useGPS.toString());
-        Alert.alert('Configuração salva!', 'A previsão do tempo será atualizada na Home.');
+        Alert.alert('Configuração salva!', `A previsão do tempo será atualizada na Home.\nCidade: ${city || 'GPS'}`);
+
+        // Limpa o cache se necessário
+        if (!useGPS && city) {
+            // Força uma nova busca pela cidade
+            await AsyncStorage.setItem('weatherCity', city);
+            await AsyncStorage.setItem('useGPS', 'false');
+        }
+
+        // Navega para Home e força atualização do widget
+        navigation.navigate('Home', {
+            refresh: true, // Flag para indicar que precisa atualizar
+            timestamp: Date.now() // Garante que seja uma navegação "nova"
+        });
     };
 
     // Obtém a localização via GPS
@@ -33,6 +50,10 @@ const Options: React.FC = () => {
                 Alert.alert('Localização obtida!', `Lat: ${latitude}, Long: ${longitude}`);
                 await AsyncStorage.setItem('useGPS', 'true');
                 setUseGPS(true);
+
+                // Limpa a cidade quando usa GPS
+                await AsyncStorage.setItem('weatherCity', '');
+                setCity('');
             },
             (error) => Alert.alert('Erro ao obter localização', error.message),
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
@@ -60,6 +81,9 @@ const Options: React.FC = () => {
                     setUseGPS(value);
                     if (value) {
                         getLocation(); // Se ativado, obtém a localização
+                    } else {
+                        // Se desativado, limpa o GPS
+                        AsyncStorage.setItem('useGPS', 'false');
                     }
                 }} />
             </View>
@@ -69,37 +93,5 @@ const Options: React.FC = () => {
         </View>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 20,
-        backgroundColor: '#f5f5f5',
-    },
-    title: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        marginBottom: 20,
-        textAlign: 'center',
-    },
-    label: {
-        fontSize: 16,
-        marginBottom: 5,
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#ccc',
-        padding: 10,
-        borderRadius: 5,
-        marginBottom: 15,
-        backgroundColor: '#fff',
-    },
-    switchContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 20,
-    },
-});
 
 export default Options;

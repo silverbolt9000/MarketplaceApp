@@ -39,4 +39,34 @@ export const styles = StyleSheet.create({
         alignSelf: 'center',
         marginVertical: 16,
     },
+
+    // Loading styles
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+    },
+    loadingText: {
+        marginTop: 10,
+        fontSize: 16,
+        color: '#4CAF50',
+    },
+
+    // Error styles
+    errorContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        padding: 20,
+    },
+    errorText: {
+        fontSize: 16,
+        color: '#E53935',
+        textAlign: 'center',
+        marginBottom: 15,
+    },
+
+
 });

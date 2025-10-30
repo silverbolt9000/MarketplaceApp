@@ -1,11 +1,12 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface Product {
+    supplierId: any;
     id: string;
     name: string;
     price: number;
     image: string;
-    quantity: any;
+    quantity: number;
 }
 
 interface CartState {
@@ -18,20 +19,44 @@ const initialState: CartState = {
     totalAmount: 0,
 };
 
+const calculateTotal = (items: Product[]) =>
+    items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
 const cartSlice = createSlice({
     name: 'cart',
     initialState,
     reducers: {
         addItemToCart(state, action: PayloadAction<Product>) {
-            state.items.push(action.payload);
-            state.totalAmount += action.payload.price;
+            const existingItem = state.items.find(item => item.id === action.payload.id);
+
+            if (existingItem) {
+                existingItem.quantity += action.payload.quantity || 1;
+            } else {
+                state.items.push({ ...action.payload, quantity: action.payload.quantity || 1 });
+            }
+
+            state.totalAmount = calculateTotal(state.items);
         },
         removeItemFromCart(state, action: PayloadAction<string>) {
-            const index = state.items.findIndex(item => item.id === action.payload);
-            if (index !== -1) {
-                state.totalAmount -= state.items[index].price;
-                state.items.splice(index, 1);
+            state.items = state.items.filter(item => item.id !== action.payload);
+            state.totalAmount = calculateTotal(state.items);
+        },
+        increaseQuantity(state, action: PayloadAction<string>) {
+            const item = state.items.find(item => item.id === action.payload);
+            if (item) {
+                item.quantity += 1;
+                state.totalAmount = calculateTotal(state.items);
             }
+        },
+        decreaseQuantity(state, action: PayloadAction<string>) {
+            const item = state.items.find(item => item.id === action.payload);
+            if (item && item.quantity > 1) {
+                item.quantity -= 1;
+            } else {
+                // Remove item caso quantidade chegue a 0
+                state.items = state.items.filter(i => i.id !== action.payload);
+            }
+            state.totalAmount = calculateTotal(state.items);
         },
         clearCart(state) {
             state.items = [];
@@ -40,5 +65,12 @@ const cartSlice = createSlice({
     },
 });
 
-export const { addItemToCart, removeItemFromCart, clearCart } = cartSlice.actions;
+export const {
+    addItemToCart,
+    removeItemFromCart,
+    increaseQuantity,
+    decreaseQuantity,
+    clearCart
+} = cartSlice.actions;
+
 export default cartSlice.reducer;

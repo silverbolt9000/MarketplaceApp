@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
-import { Appbar, Card, Title, Paragraph, Text, Menu, Button } from 'react-native-paper';
+import { Appbar, Card, Text, Menu, Button, Title } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { styles } from '../styles/home';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
 import Carousel from 'react-native-reanimated-carousel';
-import { getSuppliers, getProducts } from '../services/middleware/mongodb-api-connections';
+import { getSuppliers, getAllProducts } from '../services/middleware/mongodb-api-connections';
 import { Supplier } from '../models/Supplier';
 import { Product } from '../models/Product';
-import WeatherWidget from "./accuweather_widget";
+import { ActivityIndicator, IconButton } from 'react-native-paper';
+import WeatherWidget from '../components/HgWeather/HgWeatherWidget';
 
 type HomeScreenNavigationProp = StackNavigationProp<
   RootStackParamList,
@@ -32,7 +33,7 @@ const HomeScreen: React.FC = () => {
     const fetchData = async () => {
       try {
         const suppliersData = await getSuppliers();
-        const productsData = await getProducts();
+        const productsData = await getAllProducts();
 
         // Verifique se os dados são arrays
         if (!Array.isArray(suppliersData)) {
@@ -43,7 +44,7 @@ const HomeScreen: React.FC = () => {
         }
 
         setSuppliers(suppliersData);
-        setProducts(productsData);
+        setProducts(productsData); // Use products ou um array vazio se não existir
       } catch (error) {
         setError('Erro ao carregar dados. Tente novamente mais tarde.');
         console.error('Erro ao buscar dados:', error);
@@ -56,11 +57,24 @@ const HomeScreen: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <Text>Carregando...</Text>;
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" animating={true} color="#4CAF50" />
+        <Text style={styles.loadingText}>Carregando dados...</Text>
+      </View>
+    );
   }
 
   if (error) {
-    return <Text>{error}</Text>;
+    return (
+      <View style={styles.errorContainer}>
+        <IconButton icon="alert-circle-outline" size={40} iconColor="#E53935" />
+        <Text style={styles.errorText}>{error}</Text>
+        <Button mode="contained" onPress={() => { setLoading(true); setError(''); }}>
+          Tentar Novamente
+        </Button>
+      </View>
+    );
   }
 
   // Verifique se suppliers é um array antes de usar slice
@@ -70,19 +84,17 @@ const HomeScreen: React.FC = () => {
   const openMenu = () => setMenuVisible(true);
   const closeMenu = () => setMenuVisible(false);
 
-  const renderProduct = ({ item }: { item: Product }) => (
+  const renderProduct = (item: Product, index: number) => (
     <TouchableOpacity onPress={() => navigateToProductDetail(item)}>
       <Card style={styles.productCard} key={item._id}>
         <Card.Cover source={{ uri: item.productImage }} style={styles.productImage} />
         <Card.Content>
-          <Title>{item.productName}</Title>
-          <Paragraph>{item.productDescription}</Paragraph>
+          <Text variant="titleLarge">{item.productName}</Text>
+          <Text variant="bodyMedium">{item.productDescription}</Text>
         </Card.Content>
       </Card>
     </TouchableOpacity>
   );
-
-
 
   const navigateToSupplierList = () => {
     navigation.navigate('SupplierList');
@@ -93,13 +105,9 @@ const HomeScreen: React.FC = () => {
   };
 
   const navigateToProductDetail = (product: Product) => {
+    console.log("🟢 Produto clicado:", product);
     navigation.navigate('ProductDetail', {
-      productId: product._id,
-      productName: product.productName,
-      productDescription: product.productDescription,
-      productPrice: product.productPrice,
-      productImage: product.productImage,
-      productQuantity: product.quantity,
+      productId: product._id ?? '',
     });
   };
 
@@ -155,6 +163,14 @@ const HomeScreen: React.FC = () => {
     navigation.navigate('Options');
   };
 
+  const navigateToFarmRegistration = () => {
+    navigation.navigate('FarmRegistration');
+  };
+
+  const navigateToPlantGuardAI = () => {
+    navigation.navigate('PlantGuardAI');
+  };
+
   return (
     <>
       <Appbar.Header elevated>
@@ -175,15 +191,17 @@ const HomeScreen: React.FC = () => {
           <Menu.Item onPress={navigateToCertificationProductiveChain} title="Certificação de Cadeia Produtiva" />
           <Menu.Item onPress={navigateToPrecisionAgriculture} title="Agricultura de Precisão com IA" />
           <Menu.Item onPress={navigateToOptions} title="Opções" />
+          <Menu.Item onPress={navigateToFarmRegistration} title="Dados da Fazenda" />
+          <Menu.Item onPress={navigateToPlantGuardAI} title="PlantGuard AI - Scanner agrícola inteligente" />
         </Menu>
         <Appbar.Content title="Menu Principal" />
       </Appbar.Header>
+      <View style={styles.weatherContainer}>
+        <WeatherWidget />
+      </View>
 
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Novo widget de clima */}
-        <View style={styles.weatherContainer}>
-          <WeatherWidget />
-        </View>
+
 
         <Text style={styles.sectionTitle}>Fornecedores em Destaque</Text>
         <View style={styles.supplierGrid}>
@@ -209,7 +227,17 @@ const HomeScreen: React.FC = () => {
         <Text style={styles.sectionTitle}>Produtos em Destaque</Text>
         <Carousel
           data={products}
-          renderItem={renderProduct}
+          renderItem={({ item }) => (
+            <TouchableOpacity onPress={() => navigateToProductDetail(item)}>
+              <Card style={styles.productCard} key={item._id}>
+                <Card.Cover source={{ uri: item.productImage }} style={styles.productImage} />
+                <Card.Content>
+                  <Text variant="titleLarge">{item.productName}</Text>
+                  <Text variant="bodyMedium">{item.productDescription}</Text>
+                </Card.Content>
+              </Card>
+            </TouchableOpacity>
+          )}
           width={screenWidth}
           height={200}
           loop

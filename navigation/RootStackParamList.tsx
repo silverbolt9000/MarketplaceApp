@@ -3,11 +3,6 @@ export type RootStackParamList = {
   ProductDetail:
   {
     productId: string;
-    productName: string;
-    productDescription: string;
-    productPrice: number;
-    productImage: string;
-    productQuantity: number;
   };
   ProductList: undefined;
   ProductRegistration: undefined;
@@ -32,6 +27,9 @@ export type RootStackParamList = {
   CertificationProductiveChain: undefined;
   PrecisionAgriculture: undefined;
   WeatherDetails: undefined;
+  WeatherInsights: { forecast: string };
   Options: undefined;
+  FarmRegistration: undefined; // novo campo adicionado
+  PlantGuardAI: undefined; // novo campo adicionado
 };
 

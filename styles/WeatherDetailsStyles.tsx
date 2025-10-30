@@ -1,0 +1,121 @@
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+    screen: {
+        flex: 1,
+        backgroundColor: '#f6f9fc',
+        padding: 16,
+    },
+    title: {
+        fontSize: 26,
+        fontWeight: '700',
+        color: '#1e293b',
+        textAlign: 'center',
+        marginBottom: 16,
+    },
+    subtitle: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#475569',
+        marginTop: 12,
+        marginBottom: 8,
+    },
+    currentCard: {
+        backgroundColor: '#ffffff',
+        borderRadius: 16,
+        padding: 20,
+        marginBottom: 20,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
+        elevation: 3,
+        alignItems: 'center',
+    },
+    cityName: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#0f172a',
+        marginBottom: 8,
+    },
+    weatherInfo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginVertical: 8,
+    },
+    weatherIcon: {
+        width: 60,
+        height: 60,
+        marginRight: 12,
+    },
+    temperature: {
+        fontSize: 40,
+        fontWeight: '700',
+        color: '#2563eb',
+    },
+    conditionText: {
+        fontSize: 18,
+        color: '#475569',
+        textTransform: 'capitalize',
+        marginTop: 6,
+    },
+    detailRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '100%',
+        marginTop: 12,
+    },
+    detailText: {
+        fontSize: 16,
+        color: '#64748b',
+    },
+    forecastContainer: {
+        marginTop: 8,
+    },
+    forecastCard: {
+        backgroundColor: '#ffffff',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 3,
+        elevation: 1,
+    },
+    forecastLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    forecastDate: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#0f172a',
+    },
+    forecastTemp: {
+        fontSize: 14,
+        color: '#475569',
+    },
+    button: {
+        backgroundColor: '#2563eb',
+        paddingVertical: 12,
+        borderRadius: 10,
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    buttonText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    loadingText: {
+        textAlign: 'center',
+        marginTop: 40,
+        fontSize: 16,
+        color: '#64748b',
+    },
+});

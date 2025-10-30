@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
 import HomeScreen from '../screens/HomeScreen';
-import ProductDetailScreen from '../screens/ProductDetailScreen';
+import { ProductDetailScreen } from '../screens/ProductDetailScreen';
 import CartScreen from '../screens/CartScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
 import SupplierDetailScreen from '../screens/SupplierDetailScreen';
@@ -21,6 +21,9 @@ import ProductRegistration from '../screens/ProductRegistration';
 import WeatherDetails from '../screens/WeatherDetails';
 import Options from '../screens/Options';
 import ProductListForTrace from '../screens/ProductListForTrace';
+import FarmRegistration from '../screens/FarmRegistration';
+import PlantGuardAI from '../screens/PlantGuardAI';
+import WeatherInsights from '../screens/WeatherInsights';
 
 
 
@@ -47,7 +50,7 @@ const AppNavigator: React.FC = () => {
                 <Stack.Screen
                     name="ProductDetail"
                     component={ProductDetailScreen}
-                    options={{ title: "Detalhes do Produto" }}
+                    options={{ title: "Detalhes do Produto", }}
                 />
                 <Stack.Screen
                     name="Cart"
@@ -123,6 +126,21 @@ const AppNavigator: React.FC = () => {
                     name="WeatherDetails"
                     component={WeatherDetails}
                     options={{ title: "Detalhes da Previsão do tempo" }}
+                />
+                <Stack.Screen
+                    name="WeatherInsights"
+                    component={WeatherInsights}
+                    options={{ title: "Sugestões da Previsão do tempo" }}
+                />
+                <Stack.Screen
+                    name="FarmRegistration"
+                    component={FarmRegistration}
+                    options={{ title: "Dados da Fazenda" }}
+                />
+                <Stack.Screen
+                    name="PlantGuardAI"
+                    component={PlantGuardAI}
+                    options={{ title: "PlantGuard AI" }}
                 />
             </Stack.Navigator>
         </NavigationContainer>

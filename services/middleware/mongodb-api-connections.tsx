@@ -4,10 +4,10 @@ import { Product } from '../../models/Product';
 import { Supplier } from '../../models/Supplier';
 
 // URL base da API
-const API_BASE_URL = 'http://192.168.9.101:5000/api'; // Substitua pela URL da sua API
+export const API_BASE_URL = 'http://192.168.1.35:5000/api'; // Substitua pela URL da sua API
 
 // Função para buscar produtos
-export const getProducts = async () => {
+export const getAllProducts = async () => {
     try {
         const response = await axios.get(`${API_BASE_URL}/products`);
         if (!response.data.products || !Array.isArray(response.data.products)) {
@@ -24,6 +24,7 @@ export const getProducts = async () => {
 export const getProduct = async (id: string) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/products/${id}`);
+        console.log('Resposta da API:', response.data); // Depuração
         return response.data;
     } catch (error) {
         console.error('Erro ao buscar produto:', error);
@@ -125,6 +126,16 @@ export const getTraceableProducts = async () => {
         throw error;
     }
 };
+
+export const getFarmData = async () => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/farm`);
+        return response.data;
+    } catch (error) {
+        console.error('Erro ao buscar dados da fazenda:', error);
+        throw error;
+    }
+}
 //função para criar um novo pedido
 //função para atualizar um pedido
 //função para deletar um pedidos

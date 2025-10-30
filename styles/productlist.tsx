@@ -1,43 +1,21 @@
-import { StyleSheet } from "react-native/Libraries/StyleSheet/StyleSheet";
+
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#f5f5f5',
-        padding: 10,
-    },
-    searchInput: {
-        height: 40,
-        borderColor: '#ccc',
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingHorizontal: 10,
-        marginBottom: 10,
-        backgroundColor: '#fff',
-    },
-    noResults: {
-        textAlign: 'center',
-        fontSize: 16,
-        marginTop: 20,
-        color: '#888',
-    },
-    productCard: {
-        flex: 1,
-        margin: 5,
-        backgroundColor: '#fff',
-        borderRadius: 8,
-        padding: 10,
-        alignItems: 'center',
-        elevation: 3,
-    },
-    productImage: {
-        width: 100,
-        height: 100,
-        borderRadius: 8,
-    },
-    productName: {
-        marginTop: 8,
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  title: { fontSize: 20, fontWeight: 'bold', marginBottom: 16 },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 8,
+    backgroundColor: '#f9f9f9',
+    elevation: 2,
+  },
+  image: { width: 80, height: 80, borderRadius: 8, marginRight: 12 },
+  info: { flex: 1 },
+  name: { fontSize: 16, fontWeight: 'bold' },
+  price: { fontSize: 14, color: '#555', marginTop: 4 },
+  quantity: { fontSize: 14, color: '#888', marginTop: 4 },
 });

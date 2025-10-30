@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View, Alert, ActivityIndicator } from 'react-native';
-import { Text, Button, Card, Title, Paragraph, IconButton, Badge } from 'react-native-paper';
+import { ScrollView, View, Alert, ActivityIndicator } from 'react-native';
+import { Text, Button, Card, Title, Paragraph, IconButton, Badge, Chip, Divider } from 'react-native-paper';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
@@ -11,11 +11,10 @@ import { getProduct } from '../services/middleware/mongodb-api-connections';
 import { Product } from '../models/Product';
 import { styles } from '../styles/productdetail';
 
-// Definir o tipo da rota
 type ProductDetailScreenRouteProp = RouteProp<RootStackParamList, 'ProductDetail'>;
 type ProductDetailScreenNavigationProp = StackNavigationProp<RootStackParamList, 'ProductDetail'>;
 
-const ProductDetailScreen: React.FC = () => {
+export const ProductDetailScreen: React.FC = () => {
   const route = useRoute<ProductDetailScreenRouteProp>();
   const navigation = useNavigation<ProductDetailScreenNavigationProp>();
   const dispatch = useDispatch();
@@ -27,9 +26,12 @@ const ProductDetailScreen: React.FC = () => {
 
   useEffect(() => {
     const fetchProduct = async () => {
+      setLoading(true);
+      setProduct(null);
       try {
         const productData = await getProduct(route.params.productId);
-        setProduct(productData);
+        console.log('AVISO DO DEBUG: ', route.params.productId)
+        setProduct(productData.product);
       } catch (err) {
         setError('Erro ao carregar o produto.');
         console.error('Erro ao buscar produto:', err);
@@ -63,11 +65,12 @@ const ProductDetailScreen: React.FC = () => {
   const handleAddToCart = () => {
     if (!product) return;
     dispatch(addItemToCart({
-      ...product, quantity: 1,
-      name: '',
-      price: 0,
-      image: '',
-      id: ''
+      ...product,
+      quantity: 1,
+      name: product.productName,
+      price: product.productPrice,
+      image: product.productImage ?? '',
+      id: product._id || '',
     }));
     Alert.alert('Sucesso', 'Produto adicionado ao carrinho!', [{ text: 'OK' }]);
   };
@@ -82,15 +85,37 @@ const ProductDetailScreen: React.FC = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Card>
-        <Card.Cover source={{ uri: product.productImage }} />
+      <Card style={styles.card}>
+        <Card.Cover source={{ uri: product.productImage }} style={styles.image} />
         <Card.Content>
-          <Title>{product.productName}</Title>
-          <Paragraph>{product.productDescription}</Paragraph>
+          <View style={styles.headerRow}>
+            <Title style={styles.title}>{product.productName}</Title>
+            <Chip style={styles.category}>{product.productType}</Chip>
+          </View>
           <Text style={styles.price}>R$ {product.productPrice.toFixed(2)}</Text>
+          <Paragraph style={styles.description}>{product.productDescription}</Paragraph>
+          {product.productQuantity !== undefined && (
+            <Text style={styles.stock}>Estoque disponível: {product.productQuantity}</Text>
+          )}
+
+          <Divider style={{ marginVertical: 10 }} />
+          <Text style={styles.info}>Informações adicionais:</Text>
+          <Paragraph>- Fabricante: {product.productManufacturer}</Paragraph>
+          <Paragraph>- Tipo: {product.productType}</Paragraph>
+          {product.supplierId && typeof product.supplierId === 'object' && (
+            <>
+              <Paragraph>- Fornecedor: {(product.supplierId as { supplierName?: string }).supplierName ?? ''}</Paragraph>
+              <Paragraph>- Telefone: {(product.supplierId as { phone?: string }).phone ?? ''}</Paragraph>
+              <Paragraph>- Email: {(product.supplierId as { email?: string }).email ?? ''}</Paragraph>
+            </>
+          )}
+          <Paragraph>- ID: {product._id}</Paragraph>
         </Card.Content>
-        <Card.Actions>
-          <Button mode="contained-tonal" buttonColor='#008000' onPress={handleAddToCart}>
+        <Card.Actions style={styles.actions}>
+          <Button mode="contained" buttonColor="#FF9800" onPress={() => Alert.alert('Compra', 'Fluxo de compra em breve')}>
+            Comprar Agora
+          </Button>
+          <Button mode="contained" buttonColor='#008000' onPress={handleAddToCart}>
             Adicionar ao Carrinho
           </Button>
         </Card.Actions>
@@ -98,6 +123,3 @@ const ProductDetailScreen: React.FC = () => {
     </ScrollView>
   );
 };
-
-
-export default ProductDetailScreen;
