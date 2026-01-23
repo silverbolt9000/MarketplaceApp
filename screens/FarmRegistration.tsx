@@ -70,6 +70,14 @@ const FarmDataScreen = () => {
                     >
                         Editar (em breve)
                     </Button>
+                    <Button
+                        icon="logout"
+                        mode="contained"
+                        disabled
+                        style={styles.button}
+                    >
+                        Sair
+                    </Button>
                 </Card.Actions>
             </Card>
         </ScrollView>

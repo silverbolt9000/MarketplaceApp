@@ -1,19 +1,58 @@
-import 'react-native-gesture-handler'; // Adicione essa linha no topo do arquivo
+import 'react-native-gesture-handler';
 import React from 'react';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { Provider } from 'react-redux';
-import { store } from './redux/store'; // Certifique-se de que o caminho está correto
-import AppNavigator from './navigation/AppNavigator'; // Certifique-se de que o caminho está correto
+import { Provider as ReduxProvider } from 'react-redux';
+import { NavigationContainer } from '@react-navigation/native';
 
+import { store } from './redux/store';
+import { HeaderProvider, useHeader } from './context/HeaderContext';
+import AppNavigator from './navigation/AppNavigator';
+import MainHeader from './components/MainHeader';
+import { navigationRef } from './navigation/navigationRef';
+import { syncHeaderWithRoute } from './navigation/HeaderSync';
+import HeaderAlertSync from './navigation/HeaderAlertSync';
+import { AlertsProvider } from './context/AlertsContext';
 
-const App = () => {
+const NavigationWithHeaderSync = () => {
+  const { setHeader } = useHeader();
+
+  const updateHeader = () => {
+    const config = syncHeaderWithRoute();
+    if (!config) return;
+
+    setHeader({
+      title: config.title,
+      showBackButton:
+        navigationRef.canGoBack() &&
+        navigationRef.getCurrentRoute()?.name !== 'Home',
+      showAlerts: config.showAlerts ?? false,
+      showProfile: config.showProfile ?? false,
+    });
+  };
+
   return (
-    <Provider store={store}>
-      <PaperProvider>
-        <AppNavigator />
-      </PaperProvider>
-    </Provider>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={updateHeader}
+      onStateChange={updateHeader}
+    >
+      <HeaderAlertSync />
+      <MainHeader />
+      <AppNavigator />
+    </NavigationContainer>
   );
 };
 
-export default App;
+export default function App() {
+  return (
+    <ReduxProvider store={store}>
+      <PaperProvider>
+        <HeaderProvider>
+          <AlertsProvider>
+            <NavigationWithHeaderSync />
+          </AlertsProvider>
+        </HeaderProvider>
+      </PaperProvider>
+    </ReduxProvider>
+  );
+}

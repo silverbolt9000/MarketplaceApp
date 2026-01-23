@@ -1,251 +1,228 @@
-import React, { useState, useEffect } from 'react';
+/* eslint-disable react-native/no-inline-styles */
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
-import { Appbar, Card, Text, Menu, Button, Title } from 'react-native-paper';
+import { Appbar, Card, Text, ActivityIndicator, IconButton } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { styles } from '../styles/home';
+import Carousel from 'react-native-reanimated-carousel';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
-import Carousel from 'react-native-reanimated-carousel';
-import { getSuppliers, getAllProducts } from '../services/middleware/mongodb-api-connections';
-import { Supplier } from '../models/Supplier';
-import { Product } from '../models/Product';
-import { ActivityIndicator, IconButton } from 'react-native-paper';
 import WeatherWidget from '../components/HgWeather/HgWeatherWidget';
-
-type HomeScreenNavigationProp = StackNavigationProp<
-  RootStackParamList,
-  'ProductDetail' | 'SupplierDetail' | 'SupplierList' | 'SupplierRegistration'
->;
+import { getSuppliers, getAllProducts } from '../services/middleware/mongodb-api-connections';
+import { styles as oldStyles } from '../styles/home';
+import { useHeader } from '../context/HeaderContext';
+import MainHeader from 'components/MainHeader';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-const HomeScreen: React.FC = () => {
+
+type HomeScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Home'>;
+
+export default function HomeScreen() {
+  console.log('Home render iniciou');
+  console.count('Home render');
   const navigation = useNavigation<HomeScreenNavigationProp>();
-
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { setHeader } = useHeader();
 
-  // Buscar fornecedores e produtos ao montar o componente
   useEffect(() => {
-    const fetchData = async () => {
+    setHeader({
+      title: 'Início',
+      showBackButton: false,
+      showAlerts: true,
+      showProfile: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function fetchData() {
       try {
-        const suppliersData = await getSuppliers();
-        const productsData = await getAllProducts();
+        console.log('📡 Buscando dados da Home');
 
-        // Verifique se os dados são arrays
-        if (!Array.isArray(suppliersData)) {
-          throw new Error('Dados de fornecedores não são um array');
-        }
-        if (!Array.isArray(productsData)) {
-          throw new Error('Dados de produtos não são um array');
+        const [suppliersRes, productsRes] = await Promise.allSettled([
+          getSuppliers(),
+          getAllProducts(),
+        ]);
+
+        if (!mounted) return;
+
+        if (suppliersRes.status === 'fulfilled') {
+          setSuppliers(
+            Array.isArray(suppliersRes.value)
+              ? suppliersRes.value.slice(0, 2)
+              : []
+          );
+        } else {
+          console.log('❌ Suppliers error:', suppliersRes.reason);
         }
 
-        setSuppliers(suppliersData);
-        setProducts(productsData); // Use products ou um array vazio se não existir
-      } catch (error) {
-        setError('Erro ao carregar dados. Tente novamente mais tarde.');
-        console.error('Erro ao buscar dados:', error);
+        if (productsRes.status === 'fulfilled') {
+          setProducts(
+            Array.isArray(productsRes.value)
+              ? productsRes.value
+              : []
+          );
+        } else {
+          console.log('❌ Products error:', productsRes.reason);
+        }
+
+      } catch (err) {
+        console.log('❌ Erro geral Home:', err);
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
-    };
+    }
 
     fetchData();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
+
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" animating={true} color="#4CAF50" />
-        <Text style={styles.loadingText}>Carregando dados...</Text>
+      <View style={oldStyles.loadingContainer}>
+        <ActivityIndicator size="large" animating color="#4CAF50" />
+        <Text style={oldStyles.loadingText}>Carregando...</Text>
       </View>
     );
   }
-
-  if (error) {
-    return (
-      <View style={styles.errorContainer}>
-        <IconButton icon="alert-circle-outline" size={40} iconColor="#E53935" />
-        <Text style={styles.errorText}>{error}</Text>
-        <Button mode="contained" onPress={() => { setLoading(true); setError(''); }}>
-          Tentar Novamente
-        </Button>
-      </View>
-    );
-  }
-
-  // Verifique se suppliers é um array antes de usar slice
-  const displayedSuppliers = Array.isArray(suppliers) ? suppliers.slice(0, 2) : [];
-
-
-  const openMenu = () => setMenuVisible(true);
-  const closeMenu = () => setMenuVisible(false);
-
-  const renderProduct = (item: Product, index: number) => (
-    <TouchableOpacity onPress={() => navigateToProductDetail(item)}>
-      <Card style={styles.productCard} key={item._id}>
-        <Card.Cover source={{ uri: item.productImage }} style={styles.productImage} />
-        <Card.Content>
-          <Text variant="titleLarge">{item.productName}</Text>
-          <Text variant="bodyMedium">{item.productDescription}</Text>
-        </Card.Content>
-      </Card>
-    </TouchableOpacity>
-  );
-
-  const navigateToSupplierList = () => {
-    navigation.navigate('SupplierList');
-  };
-
-  const navigateToProductList = () => {
-    navigation.navigate('ProductList');
-  };
-
-  const navigateToProductDetail = (product: Product) => {
-    console.log("🟢 Produto clicado:", product);
-    navigation.navigate('ProductDetail', {
-      productId: product._id ?? '',
-    });
-  };
-
-
-  const navigateToProductRegistration = () => {
-    navigation.navigate('ProductRegistration');
-  };
-
-  const navigateToSupplierDetail = (supplier: any) => {
-    navigation.navigate('SupplierDetail', {
-      supplierId: supplier._id,
-      supplierName: supplier.name,
-      supplierCNPJ: supplier.cnpj,
-      supplierPhone: supplier.phone,
-      supplierEmail: supplier.email,
-      supplierImage: supplier.image,
-    });
-  };
-
-  const navigateToSupplierRegister = () => {
-    navigation.navigate('SupplierRegistration');
-  };
-
-  const navigateToRealTimeMonitor = () => {
-    navigation.navigate('RealTimeMonitor');
-  };
-
-  const navigateToCreditManagement = () => {
-    navigation.navigate('CreditManagement');
-  };
-
-  const navigateToOrderDetails = () => {
-    navigation.navigate('OrderDetails');
-  };
-
-  const navigateToOrderList = () => {
-    navigation.navigate('OrderList');
-  };
-
-  const navigateToProductListForTrace = () => {
-    navigation.navigate('ProductListForTrace');
-  };
-
-  const navigateToCertificationProductiveChain = () => {
-    navigation.navigate('CertificationProductiveChain');
-  };
-
-  const navigateToPrecisionAgriculture = () => {
-    navigation.navigate('PrecisionAgriculture');
-  };
-
-  const navigateToOptions = () => {
-    navigation.navigate('Options');
-  };
-
-  const navigateToFarmRegistration = () => {
-    navigation.navigate('FarmRegistration');
-  };
-
-  const navigateToPlantGuardAI = () => {
-    navigation.navigate('PlantGuardAI');
-  };
 
   return (
     <>
-      <Appbar.Header elevated>
-        <Menu
-          visible={menuVisible}
-          onDismiss={closeMenu}
-          anchor={<Appbar.Action icon="menu" color="black" onPress={openMenu} />}
-        >
-          <Menu.Item onPress={navigateToSupplierList} title="Consultar Fornecedores" />
-          <Menu.Item onPress={navigateToSupplierRegister} title="Cadastrar Fornecedor" />
-          <Menu.Item onPress={navigateToProductList} title="Consultar Produtos" />
-          <Menu.Item onPress={navigateToProductRegistration} title="Cadastrar Produto" />
-          <Menu.Item onPress={navigateToRealTimeMonitor} title="Monitoramento em Tempo Real" />
-          <Menu.Item onPress={navigateToCreditManagement} title="Gestão de Crédito Automatizada" />
-          <Menu.Item onPress={navigateToOrderDetails} title="Detalhes do Pedido" />
-          <Menu.Item onPress={navigateToOrderList} title="Lista de Pedidos" />
-          <Menu.Item onPress={navigateToProductListForTrace} title="Rastreamento de Produtos" />
-          <Menu.Item onPress={navigateToCertificationProductiveChain} title="Certificação de Cadeia Produtiva" />
-          <Menu.Item onPress={navigateToPrecisionAgriculture} title="Agricultura de Precisão com IA" />
-          <Menu.Item onPress={navigateToOptions} title="Opções" />
-          <Menu.Item onPress={navigateToFarmRegistration} title="Dados da Fazenda" />
-          <Menu.Item onPress={navigateToPlantGuardAI} title="PlantGuard AI - Scanner agrícola inteligente" />
-        </Menu>
-        <Appbar.Content title="Menu Principal" />
-      </Appbar.Header>
-      <View style={styles.weatherContainer}>
+      {/* WEATHER */}
+      <View style={{ padding: 10 }}>
         <WeatherWidget />
       </View>
 
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
 
+        {/* QUICK ACTIONS */}
+        <Text style={{ fontSize: 20, marginLeft: 15, marginVertical: 10, fontWeight: '600' }}>
+          Acesso Rápido
+        </Text>
 
-        <Text style={styles.sectionTitle}>Fornecedores em Destaque</Text>
-        <View style={styles.supplierGrid}>
-          {displayedSuppliers.map((supplier) => (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {quickActions.map(action => (
             <TouchableOpacity
-              key={supplier.id}
-              onPress={() => navigateToSupplierDetail(supplier)}
+              key={action.label}
+              onPress={() => navigation.navigate(action.route as any)}
+              style={{
+                width: '28%',
+                margin: '2%',
+                backgroundColor: '#fff',
+                elevation: 3,
+                borderRadius: 14,
+                paddingVertical: 18,
+                alignItems: 'center',
+              }}
             >
-              <Card style={styles.supplierCard}>
-                <Card.Cover source={{ uri: supplier.supplierImage }} style={styles.supplierImage} />
+              <IconButton icon={action.icon} size={30} iconColor="#0a7" />
+              <Text style={{ fontSize: 12, fontWeight: '600', textAlign: 'center' }}>
+                {action.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* SUPPLIERS */}
+        <Text style={sectionTitle}>Fornecedores em Destaque</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          {suppliers.map((supplier: any) => (
+            <TouchableOpacity
+              key={supplier._id}
+              onPress={() => navigation.navigate('SupplierDetail', {
+                supplierId: supplier._id,
+                supplierName: supplier.supplierName,
+                supplierCNPJ: supplier.supplierCNPJ,
+                supplierPhone: supplier.supplierPhone,
+                supplierEmail: supplier.supplierEmail,
+                supplierImage: supplier.supplierImage,
+              })}
+            >
+              <Card style={cardStyle}>
+                <Card.Cover source={{ uri: supplier.supplierImage }} style={{ height: 90 }} />
                 <Card.Content>
-                  <Title>{supplier.supplierName}</Title>
+                  <Text>{supplier.supplierName}</Text>
                 </Card.Content>
               </Card>
             </TouchableOpacity>
           ))}
         </View>
 
-        <Button mode="text" onPress={navigateToSupplierList} style={styles.viewMoreButton}>
-          <Text>Ver mais</Text>
-        </Button>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('SupplierList')}
+          style={{ alignSelf: 'center', marginVertical: 8 }}
+        >
+          <Text style={{ color: '#0a7' }}>Ver mais fornecedores</Text>
+        </TouchableOpacity>
 
-        <Text style={styles.sectionTitle}>Produtos em Destaque</Text>
+        {/* PRODUCTS */}
+        <Text style={sectionTitle}>Produtos em Destaque</Text>
+
         <Carousel
           data={products}
+          width={screenWidth}
+          height={220}
+          loop
           renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => navigateToProductDetail(item)}>
-              <Card style={styles.productCard} key={item._id}>
-                <Card.Cover source={{ uri: item.productImage }} style={styles.productImage} />
+            <TouchableOpacity
+              onPress={() => navigation.navigate('ProductDetail', { productId: item._id })}
+            >
+              <Card style={{ marginHorizontal: 10 }}>
+                <Card.Cover source={{ uri: item.productImage }} />
                 <Card.Content>
-                  <Text variant="titleLarge">{item.productName}</Text>
-                  <Text variant="bodyMedium">{item.productDescription}</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '700' }}>
+                    {item.productName}
+                  </Text>
+                  <Text>{item.productDescription}</Text>
                 </Card.Content>
               </Card>
             </TouchableOpacity>
           )}
-          width={screenWidth}
-          height={200}
-          loop
         />
       </ScrollView>
     </>
   );
+}
+
+const sectionTitle = {
+  fontSize: 20,
+  fontWeight: '600' as const,
+  marginLeft: 15,
+  marginVertical: 10,
 };
 
 
-export default HomeScreen;
+const cardStyle = {
+  width: screenWidth * 0.4,
+  marginHorizontal: 10,
+  marginBottom: 15,
+  elevation: 3,
+  borderRadius: 14,
+  backgroundColor: '#fff',
+  shadowColor: '#000',
+  shadowOffset: {
+    width: 0,
+    height: 2,
+  },
+  shadowOpacity: 0.25,
+  shadowRadius: 3.84,
+};
+
+const quickActions = [
+  { icon: 'account-group', label: 'Fornecedores', route: 'SupplierList' },
+  { icon: 'package-variant', label: 'Produtos', route: 'ProductList' },
+  { icon: 'leaf', label: 'Agri Precision', route: 'PrecisionAgriculture' },
+  { icon: 'barcode-scan', label: 'Rastrear', route: 'ProductListForTrace' },
+  { icon: 'radar', label: 'Monitoramento', route: 'DevicesTelemetryScreen' },
+  { icon: 'factory', label: 'Cadastro Fazenda', route: 'FarmRegistration' },
+  { icon: 'robot', label: 'PlantGuard AI', route: 'PlantGuardAI' },
+  { icon: 'cart', label: 'Pedidos', route: 'OrderList' },
+  { icon: 'cog', label: 'Opções', route: 'Options' },
+];

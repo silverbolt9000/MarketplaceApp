@@ -1,149 +1,68 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { RootStackParamList } from '../navigation/RootStackParamList';
+import { RootStackParamList } from './RootStackParamList';
+
+import MainHeader from '../components/MainHeader';
+
+// Screens
 import HomeScreen from '../screens/HomeScreen';
+import ProductList from '../screens/ProductList';
+import ProductRegistration from '../screens/ProductRegistration';
 import { ProductDetailScreen } from '../screens/ProductDetailScreen';
 import CartScreen from '../screens/CartScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
+import SupplierList from '../screens/SupplierList';
 import SupplierDetailScreen from '../screens/SupplierDetailScreen';
 import SupplierRegistration from '../screens/SupplierRegistration';
-import SupplierList from '../screens/SupplierList';
-import RealTimeMonitor from '../screens/RealTimeMonitor';
-import CreditManagement from '../screens/CreditManagement';
 import OrderList from '../screens/OrderList';
 import OrderDetails from '../screens/OrderDetails';
+import RealTimeMonitor from '../screens/RealTimeMonitor';
+import CreditManagement from '../screens/CreditManagement';
 import TrackingProductiveChain from '../screens/TrackingProductiveChain';
 import CertificationProductionChain from '../screens/CertificationProductiveChain';
 import PrecisionAgriculture from '../screens/PrecisionAgriculture';
-import ProductList from '../screens/ProductList';
-import ProductRegistration from '../screens/ProductRegistration';
-import WeatherDetails from '../screens/WeatherDetails';
 import Options from '../screens/Options';
+import WeatherDetails from '../screens/WeatherDetails';
+import WeatherInsights from '../screens/WeatherInsights';
 import ProductListForTrace from '../screens/ProductListForTrace';
 import FarmRegistration from '../screens/FarmRegistration';
 import PlantGuardAI from '../screens/PlantGuardAI';
-import WeatherInsights from '../screens/WeatherInsights';
-
-
+import DevicesTelemetryScreen from '../screens/RealTimeMonitor/DevicesTelemetryScreen';
+import AlertScreen from '../screens/AlertScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
+
 const AppNavigator: React.FC = () => {
     return (
-        <NavigationContainer>
-            <Stack.Navigator>
-                <Stack.Screen
-                    name="Home"
-                    component={HomeScreen}
-                    options={{ title: "Início" }}
-                />
-                <Stack.Screen
-                    name="ProductList"
-                    component={ProductList}
-                    options={{ title: "Lista de Produtos" }}
-                />
-                <Stack.Screen
-                    name="ProductRegistration"
-                    component={ProductRegistration}
-                    options={{ title: "Cadastro de Produto" }}
-                />
-                <Stack.Screen
-                    name="ProductDetail"
-                    component={ProductDetailScreen}
-                    options={{ title: "Detalhes do Produto", }}
-                />
-                <Stack.Screen
-                    name="Cart"
-                    component={CartScreen}
-                    options={{ title: "Carrinho de Compras" }}
-                />
-                <Stack.Screen
-                    name="Checkout"
-                    component={CheckoutScreen}
-                    options={{ title: "Finalizar Pedido" }}
-                />
-                <Stack.Screen
-                    name="SupplierDetail"
-                    component={SupplierDetailScreen}
-                    options={{ title: "Detalhes do Fornecedor" }}
-                />
-                <Stack.Screen
-                    name="SupplierRegistration"
-                    component={SupplierRegistration}
-                    options={{ title: "Cadastro de Fornecedor" }}
-                />
-                <Stack.Screen
-                    name="SupplierList"
-                    component={SupplierList}
-                    options={{ title: "Lista de Fornecedores" }}
-                />
-                <Stack.Screen
-                    name="RealTimeMonitor"
-                    component={RealTimeMonitor}
-                    options={{ title: "Monitoramento em Tempo Real" }}
-                />
-                <Stack.Screen
-                    name="CreditManagement"
-                    component={CreditManagement}
-                    options={{ title: "Gestão de Crédito" }}
-                />
-                <Stack.Screen
-                    name="OrderList"
-                    component={OrderList}
-                    options={{ title: "Lista de Pedidos" }}
-                />
-                <Stack.Screen
-                    name="OrderDetails"
-                    component={OrderDetails}
-                    options={{ title: "Detalhes do Pedido" }}
-                />
-                <Stack.Screen
-                    name="TrackingProductiveChain"
-                    component={TrackingProductiveChain}
-                    options={{ title: "Rastreamento da Cadeia Produtiva" }}
-                />
-                <Stack.Screen
-                    name="ProductListForTrace"
-                    component={ProductListForTrace}
-                    options={{ title: "Lista de Produtos para Rastreio" }}
-                />
-                <Stack.Screen
-                    name="CertificationProductiveChain"
-                    component={CertificationProductionChain}
-                    options={{ title: "Certificação da Produção" }}
-                />
-                <Stack.Screen
-                    name="PrecisionAgriculture"
-                    component={PrecisionAgriculture}
-                    options={{ title: "Agricultura de Precisão" }}
-                />
-                <Stack.Screen
-                    name="Options"
-                    component={Options}
-                    options={{ title: "Opções" }}
-                />
-                <Stack.Screen
-                    name="WeatherDetails"
-                    component={WeatherDetails}
-                    options={{ title: "Detalhes da Previsão do tempo" }}
-                />
-                <Stack.Screen
-                    name="WeatherInsights"
-                    component={WeatherInsights}
-                    options={{ title: "Sugestões da Previsão do tempo" }}
-                />
-                <Stack.Screen
-                    name="FarmRegistration"
-                    component={FarmRegistration}
-                    options={{ title: "Dados da Fazenda" }}
-                />
-                <Stack.Screen
-                    name="PlantGuardAI"
-                    component={PlantGuardAI}
-                    options={{ title: "PlantGuard AI" }}
-                />
-            </Stack.Navigator>
-        </NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="ProductList" component={ProductList} />
+            <Stack.Screen name="ProductRegistration" component={ProductRegistration} />
+            <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
+            <Stack.Screen name="Cart" component={CartScreen} />
+            <Stack.Screen name="Checkout" component={CheckoutScreen} />
+            <Stack.Screen name="SupplierList" component={SupplierList} />
+            <Stack.Screen name="SupplierDetail" component={SupplierDetailScreen} />
+            <Stack.Screen name="SupplierRegistration" component={SupplierRegistration} />
+            <Stack.Screen name="OrderList" component={OrderList} />
+            <Stack.Screen name="OrderDetails" component={OrderDetails} />
+            <Stack.Screen name="RealTimeMonitor" component={RealTimeMonitor} />
+            <Stack.Screen name="CreditManagement" component={CreditManagement} />
+            <Stack.Screen name="TrackingProductiveChain" component={TrackingProductiveChain} />
+            <Stack.Screen name="ProductListForTrace" component={ProductListForTrace} />
+            <Stack.Screen
+                name="CertificationProductiveChain"
+                component={CertificationProductionChain}
+            />
+            <Stack.Screen name="PrecisionAgriculture" component={PrecisionAgriculture} />
+            <Stack.Screen name="Options" component={Options} />
+            <Stack.Screen name="WeatherDetails" component={WeatherDetails} />
+            <Stack.Screen name="WeatherInsights" component={WeatherInsights} />
+            <Stack.Screen name="FarmRegistration" component={FarmRegistration} />
+            <Stack.Screen name="PlantGuardAI" component={PlantGuardAI} />
+            <Stack.Screen name="DevicesTelemetryScreen" component={DevicesTelemetryScreen} />
+            <Stack.Screen name="AlertScreen" component={AlertScreen} />
+        </Stack.Navigator>
     );
 };
 

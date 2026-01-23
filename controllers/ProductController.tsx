@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../services/middleware/mongodb-api-connections';
+import api from '../services/middleware/api'
 
-const API_URL = API_BASE_URL
+const API_URL = api.defaults.baseURL;
 
 export const getAllProducts = async () => {
     const response = await axios.get(`${API_URL}/products`);

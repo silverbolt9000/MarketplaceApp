@@ -29,7 +29,9 @@ export type RootStackParamList = {
   WeatherDetails: undefined;
   WeatherInsights: { forecast: string };
   Options: undefined;
-  FarmRegistration: undefined; // novo campo adicionado
-  PlantGuardAI: undefined; // novo campo adicionado
+  FarmRegistration: undefined;
+  PlantGuardAI: undefined;
+  DevicesTelemetryScreen: undefined;
+  AlertScreen: undefined;
 };
 

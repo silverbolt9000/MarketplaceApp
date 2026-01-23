@@ -1,4 +1,7 @@
 {
   "name": "MarketplaceApp",
-  "displayName": "MarketplaceApp"
+  "displayName": "MarketplaceApp",
+  "plugins": [
+    "expo-font"
+  ]
 }

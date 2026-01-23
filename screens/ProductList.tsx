@@ -15,14 +15,14 @@ const ProductListScreen: React.FC = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        console.log('📡 Buscando produtos na ProductListScreen');
         fetchProducts();
+        // listar os erros de rede em um console log
     }, []);
 
     const fetchProducts = async () => {
         try {
             const data = await getAllProducts();
-            console.log('Produtos recebidos:', data);
-
             if (data?.products) {
                 setProducts(data.products);
             } else {
@@ -37,14 +37,7 @@ const ProductListScreen: React.FC = () => {
 
     const navigateToProductDetail = (product: Product) => {
         navigation.navigate('ProductDetail', {
-            productId: product._id ?? '',
-            productName: product.productName,
-            productDescription: product.productDescription,
-            productPrice: product.productPrice,
-            productImage: product.productImage ?? '',
-            productQuantity: product.productQuantity ?? 0,
-            category: product.category ?? '',
-            additionalInfo: product.additionalInfo || {},
+            productId: product._id!
         });
     };
 

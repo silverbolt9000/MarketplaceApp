@@ -1,143 +1,82 @@
-// src/services/mongodb-api-connection.ts
-import axios from 'axios';
+import { api } from './api';
 import { Product } from '../../models/Product';
 import { Supplier } from '../../models/Supplier';
 
-// URL base da API
-export const API_BASE_URL = 'http://192.168.1.35:5000/api'; // Substitua pela URL da sua API
+/* ===========================
+   PRODUCTS
+=========================== */
 
-// Função para buscar produtos
-export const getAllProducts = async () => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/products`);
-        if (!response.data.products || !Array.isArray(response.data.products)) {
-            throw new Error('Resposta da API não contém um array de produtos');
-        }
-        return response.data.products; // Retorna apenas o array de produtos
-    } catch (error) {
-        console.error('Erro ao buscar produtos:', error);
-        throw error;
-    }
+export const getAllProducts = async (): Promise<Product[]> => {
+    const { data } = await api.get('/products');
+    return data.products ?? data;
 };
 
-//função para buscar produto único
-export const getProduct = async (id: string) => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/products/${id}`);
-        console.log('Resposta da API:', response.data); // Depuração
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao buscar produto:', error);
-        throw error;
-    }
+export const getProduct = async (id: string): Promise<Product> => {
+    const { data } = await api.get(`/products/${id}`);
+    return data;
 };
 
-//função para criar um novo produto
-export const createProduct = async (product: Product) => {
-    try {
-        const response = await axios.post(`${API_BASE_URL}/products`, product);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao criar produto:', error);
-        throw error;
-    }
-}
-
-//função para buscar fornecedor por ID
-export const getSupplierById = async (id: string) => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/suppliers/${id}`);
-        console.log('Resposta da API:', response.data); // Depuração
-        return response.data; // Retorna os detalhes do fornecedor
-    } catch (error) {
-        console.error('Erro ao buscar fornecedor:', error);
-        throw error;
-    }
+export const createProduct = async (product: Product): Promise<Product> => {
+    const { data } = await api.post('/products', product);
+    return data;
 };
 
-// Função para buscar fornecedores
-export const getSuppliers = async () => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/suppliers`);
+/* ===========================
+   SUPPLIERS
+=========================== */
 
-        // Verifique se a resposta contém a chave 'suppliers' e se é um array
-        if (!response.data.suppliers || !Array.isArray(response.data.suppliers)) {
-            throw new Error('Resposta da API não contém um array de fornecedores');
-        }
-
-        return response.data.suppliers; // Retorna o array de fornecedores
-    } catch (error) {
-        console.error('Erro ao buscar fornecedores:', error);
-        throw error;
-    }
+export const getSuppliers = async (): Promise<Supplier[]> => {
+    const { data } = await api.get('/suppliers');
+    return data.suppliers ?? data;
 };
 
-//função pra criar um novo fornecedor
+export const getSupplierById = async (id: string): Promise<Supplier> => {
+    const { data } = await api.get(`/suppliers/${id}`);
+    return data;
+};
 
-export const createSupplier = async (supplier: Supplier) => {
-    try {
-        const response = await axios.post(`${API_BASE_URL}/suppliers`, supplier);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao criar fornecedor:', error);
-        throw error;
+export const createSupplier = async (supplier: Supplier): Promise<Supplier> => {
+    const { data } = await api.post('/suppliers', supplier);
+    return data;
+};
+
+export const updateSupplier = async (supplier: Supplier): Promise<Supplier> => {
+    if (!supplier.id) {
+        throw new Error('Supplier ID é obrigatório para atualização');
     }
-}
 
-//Função pra atualizar um fornecedor
-export const updateSupplier = async (supplier: Supplier) => {
-    try {
-        const response = await axios.put(`${API_BASE_URL}/suppliers/${supplier.id}`, supplier);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao atualizar fornecedor:', error);
-        throw error;
-    }
-}
+    const { data } = await api.put(`/suppliers/${supplier.id}`, supplier);
+    return data;
+};
 
-//função para buscar pedidos
+/* ===========================
+   ORDERS
+=========================== */
+
 export const getOrders = async () => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/orders`);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao buscar pedidos:', error);
-        throw error;
-    }
+    const { data } = await api.get('/orders');
+    return data;
 };
-//função para buscar pedido único
+
 export const getOrder = async (id: string) => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/orders/${id}`);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao buscar pedido:', error);
-        throw error;
-    }
+    const { data } = await api.get(`/orders/${id}`);
+    return data;
 };
-//função para buscar os produtos rastreaveis
+
+/* ===========================
+   TRACEABILITY
+=========================== */
 
 export const getTraceableProducts = async () => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/trace`);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao buscar produtos rastreáveis:', error);
-        throw error;
-    }
+    const { data } = await api.get('/trace');
+    return data;
 };
 
-export const getFarmData = async () => {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/farm`);
-        return response.data;
-    } catch (error) {
-        console.error('Erro ao buscar dados da fazenda:', error);
-        throw error;
-    }
-}
-//função para criar um novo pedido
-//função para atualizar um pedido
-//função para deletar um pedidos
+/* ===========================
+   FARM
+=========================== */
 
-// Lista de produtos com paginação
+export const getFarmData = async () => {
+    const { data } = await api.get('/farm');
+    return data;
+};
