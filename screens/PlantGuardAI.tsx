@@ -4,15 +4,22 @@ import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import NetInfo from '@react-native-community/netinfo';
 import RNFS from 'react-native-fs';
 import * as Haptics from 'react-native-haptic-feedback';
+import { Chip } from 'react-native-paper';
 import { styles } from '../styles/PlantGuardAIStyles';
+import {
+    analyzePlant, getSupportedPlants, PLANT_LABEL, PlantAnalysisResult,
+} from '../services/plantGuardService';
+import { getErrorMessage } from '../services/middleware/api';
 
-const API_URL = 'http://SEU_IP_LOCAL:5000/analyze'; // ajuste para seu backend
+const DEFAULT_PLANTS = ['tomato', 'corn', 'apple', 'potato'];
 
 const PlantGuardAI: React.FC = () => {
     const [hasPermission, setHasPermission] = useState(false);
     const [loading, setLoading] = useState(false);
     const [queue, setQueue] = useState<string[]>([]);
-    const [result, setResult] = useState<any>(null);
+    const [result, setResult] = useState<PlantAnalysisResult | null>(null);
+    const [plants, setPlants] = useState<string[]>(DEFAULT_PLANTS);
+    const [plantType, setPlantType] = useState<string>('tomato');
     const cameraRef = useRef<Camera>(null);
     const device = useCameraDevice('back');
 
@@ -23,6 +30,13 @@ const PlantGuardAI: React.FC = () => {
             // normalize permission check for both Android ('granted') and iOS ('authorized')
             setHasPermission(['authorized', 'granted'].includes(status as any));
         })();
+    }, []);
+
+    // Culturas disponíveis no servidor
+    useEffect(() => {
+        getSupportedPlants()
+            .then((list) => { if (list.length) setPlants(list); })
+            .catch(() => undefined);
     }, []);
 
     // Monitora reconexão de rede
@@ -69,28 +83,15 @@ const PlantGuardAI: React.FC = () => {
         }
     };
 
-    // Envio da imagem para o backend
+    // Envio da imagem para o backend (rota autenticada /analysis/analyze/:plantType)
     const sendToAPI = async (filePath: string) => {
         try {
-            const formData = new FormData();
-            formData.append('image', {
-                uri: filePath,
-                name: 'plant.jpg',
-                type: 'image/jpeg',
-            } as any);
-
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                body: formData,
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-
-            const data = await response.json();
+            const data = await analyzePlant(filePath, plantType);
             setResult(data);
             Haptics.trigger('notificationSuccess');
         } catch (error) {
             console.error('Erro ao enviar:', error);
-            Alert.alert('Erro de conexão', 'Não foi possível enviar a imagem.');
+            Alert.alert('Erro na análise', getErrorMessage(error, 'Não foi possível enviar a imagem.'));
         }
     };
 
@@ -127,6 +128,14 @@ const PlantGuardAI: React.FC = () => {
                 photo={true}
             />
 
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 8 }}>
+                {plants.map((p) => (
+                    <Chip key={p} selected={plantType === p} onPress={() => setPlantType(p)} compact>
+                        {PLANT_LABEL[p] ?? p}
+                    </Chip>
+                ))}
+            </View>
+
             <View style={styles.controls}>
                 <TouchableOpacity
                     style={[styles.captureButton, loading && { opacity: 0.6 }]}
@@ -144,13 +153,19 @@ const PlantGuardAI: React.FC = () => {
             {result && (
                 <View style={styles.resultBox}>
                     <Text style={styles.resultText}>
-                        Planta: {result?.plant || 'Desconhecida'}
+                        {PLANT_LABEL[result.plantType] ?? result.plantType}: {result.diagnosis}
                     </Text>
-                    {result?.confidence && (
-                        <Text style={styles.resultConfidence}>
-                            Confiança: {(result.confidence * 100).toFixed(1)}%
+                    <Text style={styles.resultConfidence}>
+                        Confiança: {(result.confidence * 100).toFixed(1)}%
+                    </Text>
+                    {result.allPredictions.slice(1, 3).map((p) => (
+                        <Text key={p.class} style={styles.resultConfidence}>
+                            {p.class}: {(p.confidence * 100).toFixed(1)}%
                         </Text>
-                    )}
+                    ))}
+                    <Text style={[styles.resultConfidence, { fontSize: 11, marginTop: 4 }]}>
+                        Resultado indicativo. Confirme com um agrônomo antes de aplicar defensivos.
+                    </Text>
                 </View>
             )}
         </View>
