@@ -21,6 +21,11 @@ const ROUTE_CONFIG: Record<
     ProductList: { title: 'Mercado' },
     SellProduction: { title: 'Vender produção' },
     MyListings: { title: 'Meus anúncios' },
+    Notifications: { title: 'Notificações' },
+    LotList: { title: 'Rastreabilidade' },
+    LotDetail: { title: 'Lote' },
+    DeviceRegistration: { title: 'Novo dispositivo' },
+    DeviceHistory: { title: 'Histórico do sensor' },
     ProductRegistration: { title: 'Cadastro de Produto' },
     ProductDetail: { title: 'Detalhes do Produto' },
 

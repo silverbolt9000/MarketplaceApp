@@ -32,6 +32,11 @@ import AlertScreen from '../screens/AlertScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SellProduction from '../screens/SellProduction';
 import MyListings from '../screens/MyListings';
+import NotificationsScreen from '../screens/NotificationsScreen';
+import LotList from '../screens/LotList';
+import LotDetail from '../screens/LotDetail';
+import DeviceRegistration from '../screens/RealTimeMonitor/DeviceRegistration';
+import DeviceHistory from '../screens/RealTimeMonitor/DeviceHistory';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -68,6 +73,11 @@ const AppNavigator: React.FC = () => {
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="SellProduction" component={SellProduction} />
             <Stack.Screen name="MyListings" component={MyListings} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="LotList" component={LotList} />
+            <Stack.Screen name="LotDetail" component={LotDetail} />
+            <Stack.Screen name="DeviceRegistration" component={DeviceRegistration} />
+            <Stack.Screen name="DeviceHistory" component={DeviceHistory} />
         </Stack.Navigator>
     );
 };

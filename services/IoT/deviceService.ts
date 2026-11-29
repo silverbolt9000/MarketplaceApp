@@ -7,11 +7,17 @@ export const DevicesService = {
         return response.data;
     },
 
-    create: async (device: Omit<Device, '_id'>): Promise<Device> => {
+    create: async (device: Partial<Device> & { deviceId: string; name: string; type: string }): Promise<Device> => {
         const response = await api.post('/devices', device);
         return response.data;
     },
 };
 
 export type { Device };
+
+/** Gera nova chave para o dispositivo (a anterior deixa de funcionar) */
+export const regenerateDeviceKey = async (deviceId: string): Promise<string> => {
+    const response = await api.post(`/devices/${deviceId}/api-key`);
+    return response.data.apiKey;
+};
 
