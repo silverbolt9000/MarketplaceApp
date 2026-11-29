@@ -29,9 +29,7 @@ export const ProductDetailScreen: React.FC = () => {
       setLoading(true);
       setProduct(null);
       try {
-        const productData = await getProduct(route.params.productId);
-        console.log('AVISO DO DEBUG: ', route.params.productId)
-        setProduct(productData.product);
+        setProduct(await getProduct(route.params.productId));
       } catch (err) {
         setError('Erro ao carregar o produto.');
         console.error('Erro ao buscar produto:', err);
@@ -62,17 +60,35 @@ export const ProductDetailScreen: React.FC = () => {
     });
   }, [navigation, cartItems]);
 
-  const handleAddToCart = () => {
-    if (!product) return;
+  const supplier = product && typeof product.supplierId === 'object' ? product.supplierId : null;
+  const inCart = cartItems.find((i) => i.id === product?._id)?.quantity ?? 0;
+  const outOfStock = !product || product.productQuantity <= inCart;
+
+  const addToCart = () => {
+    if (!product) return false;
+    if (outOfStock) {
+      Alert.alert('Estoque', 'Não há mais unidades disponíveis deste produto.');
+      return false;
+    }
     dispatch(addItemToCart({
-      ...product,
-      quantity: 1,
+      id: product._id || '',
       name: product.productName,
       price: product.productPrice,
       image: product.productImage ?? '',
-      id: product._id || '',
+      quantity: 1,
+      supplierId: supplier?._id ?? product.supplierId,
+      supplierName: supplier?.supplierName,
+      maxQuantity: product.productQuantity,
     }));
-    Alert.alert('Sucesso', 'Produto adicionado ao carrinho!', [{ text: 'OK' }]);
+    return true;
+  };
+
+  const handleAddToCart = () => {
+    if (addToCart()) Alert.alert('Sucesso', 'Produto adicionado ao carrinho!', [{ text: 'OK' }]);
+  };
+
+  const handleBuyNow = () => {
+    if (inCart > 0 || addToCart()) navigation.navigate('Cart');
   };
 
   if (loading) {
@@ -102,17 +118,19 @@ export const ProductDetailScreen: React.FC = () => {
           <Text style={styles.info}>Informações adicionais:</Text>
           <Paragraph>- Fabricante: {product.productManufacturer}</Paragraph>
           <Paragraph>- Tipo: {product.productType}</Paragraph>
-          {product.supplierId && typeof product.supplierId === 'object' && (
+          {supplier && (
             <>
-              <Paragraph>- Fornecedor: {(product.supplierId as { supplierName?: string }).supplierName ?? ''}</Paragraph>
-              <Paragraph>- Telefone: {(product.supplierId as { phone?: string }).phone ?? ''}</Paragraph>
-              <Paragraph>- Email: {(product.supplierId as { email?: string }).email ?? ''}</Paragraph>
+              <Paragraph>- Fornecedor: {supplier.supplierName ?? ''}</Paragraph>
+              {!!supplier.supplierPhone && <Paragraph>- Telefone: {supplier.supplierPhone}</Paragraph>}
+              {!!supplier.supplierEmail && <Paragraph>- Email: {supplier.supplierEmail}</Paragraph>}
             </>
           )}
-          <Paragraph>- ID: {product._id}</Paragraph>
+          {Object.entries(product.details ?? {}).map(([key, value]) => (
+            <Paragraph key={key}>- {key}: {String(value)}</Paragraph>
+          ))}
         </Card.Content>
         <Card.Actions style={styles.actions}>
-          <Button mode="contained" buttonColor="#FF9800" onPress={() => Alert.alert('Compra', 'Fluxo de compra em breve')}>
+          <Button mode="contained" buttonColor="#FF9800" onPress={handleBuyNow}>
             Comprar Agora
           </Button>
           <Button mode="contained" buttonColor='#008000' onPress={handleAddToCart}>

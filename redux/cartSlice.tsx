@@ -1,13 +1,17 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-interface Product {
+export interface CartItem {
     supplierId: any;
-    id: string;
+    supplierName?: string;
+    id: string; // _id do produto
     name: string;
     price: number;
     image: string;
     quantity: number;
+    maxQuantity?: number; // estoque no momento em que foi adicionado
 }
+
+type Product = CartItem;
 
 interface CartState {
     items: Product[];
@@ -43,7 +47,7 @@ const cartSlice = createSlice({
         },
         increaseQuantity(state, action: PayloadAction<string>) {
             const item = state.items.find(item => item.id === action.payload);
-            if (item) {
+            if (item && (item.maxQuantity === undefined || item.quantity < item.maxQuantity)) {
                 item.quantity += 1;
                 state.totalAmount = calculateTotal(state.items);
             }
@@ -58,6 +62,10 @@ const cartSlice = createSlice({
             }
             state.totalAmount = calculateTotal(state.items);
         },
+        hydrateCart(state, action: PayloadAction<CartState>) {
+            state.items = Array.isArray(action.payload?.items) ? action.payload.items : [];
+            state.totalAmount = calculateTotal(state.items);
+        },
         clearCart(state) {
             state.items = [];
             state.totalAmount = 0;
@@ -70,7 +78,8 @@ export const {
     removeItemFromCart,
     increaseQuantity,
     decreaseQuantity,
-    clearCart
+    clearCart,
+    hydrateCart
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
