@@ -16,6 +16,7 @@ import AuthNavigator from './navigation/AuthNavigator';
 
 import MainHeader from './components/MainHeader';
 import HeaderAlertSync from './navigation/HeaderAlertSync';
+import PushManager from './components/PushManager';
 
 import { navigationRef } from './navigation/navigationRef';
 import { syncHeaderWithRoute } from './navigation/HeaderSync';
@@ -45,6 +46,7 @@ const NavigationWithHeaderSync = () => {
       onStateChange={updateHeader}
     >
       <HeaderAlertSync />
+      <PushManager />
       <MainHeader />
       <AppNavigator />
     </NavigationContainer>

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState, Rea
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import api, { isNetworkError, setAuthToken, setUnauthorizedHandler } from '../services/middleware/api';
+import { stopPush } from '../services/pushService';
 
 export type UserRole = 'producer' | 'supplier' | 'buyer' | 'admin';
 
@@ -35,6 +36,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const clearSession = useCallback(async () => {
         await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+        // Para de receber push neste aparelho (precisa do token de sessão ainda válido)
+        await stopPush().catch(() => undefined);
         setAuthToken(null);
         setToken(null);
         setUser(null);
