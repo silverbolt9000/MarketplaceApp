@@ -1,33 +1,37 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { useIsFocused } from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import RNFS from 'react-native-fs';
 import * as Haptics from 'react-native-haptic-feedback';
+import { launchImageLibrary } from 'react-native-image-picker';
 import { Chip } from 'react-native-paper';
 import { styles } from '../styles/PlantGuardAIStyles';
 import {
     analyzePlant, getSupportedPlants, PLANT_LABEL, PlantAnalysisResult,
 } from '../services/plantGuardService';
-import { getErrorMessage } from '../services/middleware/api';
+import { getErrorMessage, isNetworkError } from '../services/middleware/api';
 
 const DEFAULT_PLANTS = ['tomato', 'corn', 'apple', 'potato'];
 
 const PlantGuardAI: React.FC = () => {
     const [hasPermission, setHasPermission] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [capturing, setCapturing] = useState(false); // tirando a foto
+    const [analyzing, setAnalyzing] = useState(false); // aguardando o servidor
     const [queue, setQueue] = useState<string[]>([]);
     const [result, setResult] = useState<PlantAnalysisResult | null>(null);
     const [plants, setPlants] = useState<string[]>(DEFAULT_PLANTS);
     const [plantType, setPlantType] = useState<string>('tomato');
     const cameraRef = useRef<Camera>(null);
     const device = useCameraDevice('back');
+    const isFocused = useIsFocused();
+    const busy = capturing || analyzing;
 
-    // Permissões
+    // Permissão da câmera
     useEffect(() => {
         (async () => {
             const status = await Camera.requestCameraPermission();
-            // normalize permission check for both Android ('granted') and iOS ('authorized')
             setHasPermission(['authorized', 'granted'].includes(status as any));
         })();
     }, []);
@@ -39,81 +43,107 @@ const PlantGuardAI: React.FC = () => {
             .catch(() => undefined);
     }, []);
 
-    // Monitora reconexão de rede
+    // Envia as fotos guardadas quando a internet voltar
     useEffect(() => {
         const unsubscribe = NetInfo.addEventListener(async (state) => {
-            if (state.isConnected && queue.length > 0) {
+            if (state.isConnected && queue.length > 0 && !analyzing) {
                 await processQueue();
             }
         });
         return () => unsubscribe();
-    }, [queue]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [queue, analyzing]);
 
-    // Função principal: capturar e processar imagem
-    const handleCapture = async () => {
-        if (!cameraRef.current || !device) return;
-        setLoading(true);
-
+    // Envio da imagem para o backend (rota autenticada /analysis/analyze/:plantType)
+    const sendToAPI = async (fileUri: string, queueOnNetworkError = true) => {
+        setAnalyzing(true);
         try {
-            const photo = await cameraRef.current.takePhoto({
-                flash: 'off',
-                enableShutterSound: true,
-            });
-
-            const localPath = `file://${photo.path}`;
-            const isConnected = (await NetInfo.fetch()).isConnected;
-
-            // Feedback vibratório
-            Haptics.trigger('impactMedium');
-
-            if (isConnected) {
-                await sendToAPI(localPath);
-            } else {
-                // Salva na fila local
-                const queuedPath = `${RNFS.DocumentDirectoryPath}/queued_${Date.now()}.jpg`;
-                await RNFS.copyFile(localPath, queuedPath);
-                setQueue((prev) => [...prev, queuedPath]);
-                Alert.alert('Sem conexão', 'Foto salva. Será enviada automaticamente quando o sinal voltar.');
-            }
+            const data = await analyzePlant(fileUri, plantType);
+            setResult(data);
+            Haptics.trigger('notificationSuccess');
+            return true;
         } catch (error) {
-            console.error(error);
-            Alert.alert('Erro', 'Não foi possível capturar ou processar a imagem.');
+            if (queueOnNetworkError && isNetworkError(error)) {
+                await enqueue(fileUri);
+                Alert.alert('Sem conexão com o servidor', 'A foto foi guardada e será enviada quando a conexão voltar.');
+            } else {
+                Alert.alert('Erro na análise', getErrorMessage(error, 'Não foi possível analisar a imagem.'));
+            }
+            return false;
         } finally {
-            setLoading(false);
+            setAnalyzing(false);
         }
     };
 
-    // Envio da imagem para o backend (rota autenticada /analysis/analyze/:plantType)
-    const sendToAPI = async (filePath: string) => {
+    const enqueue = async (fileUri: string) => {
+        const queuedPath = `${RNFS.DocumentDirectoryPath}/queued_${Date.now()}.jpg`;
+        await RNFS.copyFile(fileUri.replace('file://', ''), queuedPath);
+        setQueue((prev) => [...prev, queuedPath]);
+    };
+
+    // Tira a foto com a câmera. A câmera precisa continuar ativa durante a captura
+    // (antes ela era desligada ao iniciar, o que gerava "camera closed").
+    const handleCapture = async () => {
+        if (!cameraRef.current || !device || busy) return;
+        setCapturing(true);
+        let photoUri: string;
         try {
-            const data = await analyzePlant(filePath, plantType);
-            setResult(data);
-            Haptics.trigger('notificationSuccess');
-        } catch (error) {
-            console.error('Erro ao enviar:', error);
-            Alert.alert('Erro na análise', getErrorMessage(error, 'Não foi possível enviar a imagem.'));
+            const photo = await cameraRef.current.takePhoto({ flash: 'off', enableShutterSound: true });
+            photoUri = photo.path.startsWith('file://') ? photo.path : `file://${photo.path}`;
+            Haptics.trigger('impactMedium');
+        } catch (error: any) {
+            console.log('Falha ao capturar foto:', error?.code, error?.message);
+            Alert.alert('Erro na câmera', `Não foi possível tirar a foto.${error?.message ? `\n(${error.message})` : ''}`);
+            return;
+        } finally {
+            setCapturing(false);
         }
+
+        const isConnected = (await NetInfo.fetch()).isConnected;
+        if (isConnected) {
+            await sendToAPI(photoUri);
+        } else {
+            await enqueue(photoUri);
+            Alert.alert('Sem conexão', 'Foto salva. Será enviada automaticamente quando o sinal voltar.');
+        }
+    };
+
+    // Alternativa à câmera (útil no emulador): escolher uma foto da galeria
+    const handlePickFromGallery = async () => {
+        if (busy) return;
+        const response = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
+        const uri = response.assets?.[0]?.uri;
+        if (response.didCancel || !uri) return;
+        if (response.errorMessage) {
+            Alert.alert('Erro', response.errorMessage);
+            return;
+        }
+        await sendToAPI(uri, false);
     };
 
     // Processa fila de fotos quando voltar a internet
     const processQueue = async () => {
         if (queue.length === 0) return;
-        Alert.alert('Conexão restaurada', 'Enviando análises pendentes...');
-        for (const filePath of queue) {
-            await sendToAPI(`file://${filePath}`);
-            await RNFS.unlink(filePath);
-        }
+        const pending = [...queue];
         setQueue([]);
+        for (const filePath of pending) {
+            const sent = await sendToAPI(`file://${filePath}`, false);
+            if (sent) await RNFS.unlink(filePath).catch(() => undefined);
+            else setQueue((prev) => [...prev, filePath]);
+        }
     };
 
-    if (!device) {
-        return <View style={styles.container}><Text>Carregando câmera...</Text></View>;
-    }
-
-    if (!hasPermission) {
+    if (!hasPermission || !device) {
         return (
             <View style={styles.container}>
-                <Text>Permissão negada. Vá nas configurações e permita o uso da câmera.</Text>
+                <Text style={{ color: '#fff', textAlign: 'center', padding: 24 }}>
+                    {!hasPermission
+                        ? 'Permissão da câmera negada. Você ainda pode analisar uma foto da galeria.'
+                        : 'Câmera não encontrada neste aparelho.'}
+                </Text>
+                <TouchableOpacity style={styles.captureButton} onPress={handlePickFromGallery} disabled={busy}>
+                    {analyzing ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Escolher da galeria</Text>}
+                </TouchableOpacity>
             </View>
         );
     }
@@ -124,25 +154,34 @@ const PlantGuardAI: React.FC = () => {
                 ref={cameraRef}
                 style={styles.camera}
                 device={device}
-                isActive={!loading}
+                isActive={isFocused}
                 photo={true}
+                onError={(e) => console.log('Câmera:', e.code, e.message)}
             />
 
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 8 }}>
+            <ScrollView horizontal style={{ position: 'absolute', top: 8, left: 0, right: 0 }}
+                contentContainerStyle={{ gap: 6, paddingHorizontal: 8 }}>
                 {plants.map((p) => (
                     <Chip key={p} selected={plantType === p} onPress={() => setPlantType(p)} compact>
                         {PLANT_LABEL[p] ?? p}
                     </Chip>
                 ))}
-            </View>
+            </ScrollView>
 
-            <View style={styles.controls}>
+            <View style={[styles.controls, { flexDirection: 'row', gap: 12, alignItems: 'center' }]}>
                 <TouchableOpacity
-                    style={[styles.captureButton, loading && { opacity: 0.6 }]}
-                    onPress={handleCapture}
-                    disabled={loading}
+                    style={[styles.captureButton, { paddingHorizontal: 18, backgroundColor: '#1976D2' }, busy && { opacity: 0.6 }]}
+                    onPress={handlePickFromGallery}
+                    disabled={busy}
                 >
-                    {loading ? (
+                    <Text style={[styles.buttonText, { fontSize: 14 }]}>Galeria</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    style={[styles.captureButton, busy && { opacity: 0.6 }]}
+                    onPress={handleCapture}
+                    disabled={busy}
+                >
+                    {busy ? (
                         <ActivityIndicator color="#fff" />
                     ) : (
                         <Text style={styles.buttonText}>Analisar Planta</Text>
@@ -150,8 +189,14 @@ const PlantGuardAI: React.FC = () => {
                 </TouchableOpacity>
             </View>
 
-            {result && (
-                <View style={styles.resultBox}>
+            {analyzing && (
+                <View style={[styles.resultBox, { top: 56 }]}>
+                    <Text style={styles.resultConfidence}>Analisando… a primeira análise pode levar até 1 minuto.</Text>
+                </View>
+            )}
+
+            {result && !analyzing && (
+                <View style={[styles.resultBox, { top: 56 }]}>
                     <Text style={styles.resultText}>
                         {PLANT_LABEL[result.plantType] ?? result.plantType}: {result.diagnosis}
                     </Text>
@@ -166,6 +211,12 @@ const PlantGuardAI: React.FC = () => {
                     <Text style={[styles.resultConfidence, { fontSize: 11, marginTop: 4 }]}>
                         Resultado indicativo. Confirme com um agrônomo antes de aplicar defensivos.
                     </Text>
+                </View>
+            )}
+
+            {queue.length > 0 && (
+                <View style={[styles.resultBox, { top: undefined, bottom: 110 }]}>
+                    <Text style={styles.resultConfidence}>{queue.length} foto(s) aguardando conexão</Text>
                 </View>
             )}
         </View>

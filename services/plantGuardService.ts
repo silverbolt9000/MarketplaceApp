@@ -37,7 +37,9 @@ export const analyzePlant = async (imageUri: string, plantType: string, farmId?:
     const path = plantType === 'auto' ? '/analysis/analyze' : `/analysis/analyze/${plantType}`;
     const { data } = await api.post(path, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 60000, // a primeira análise carrega os modelos e demora mais
+        // Envia o FormData como está (o axios 1.x tenta serializar e quebra o upload no RN)
+        transformRequest: (body) => body,
+        timeout: 90000, // a primeira análise carrega os modelos e demora mais
     });
     return data;
 };
