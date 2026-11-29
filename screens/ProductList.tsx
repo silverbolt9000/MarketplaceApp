@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { getAllProducts } from '../controllers/ProductController';
+import { getAllProducts } from '../services/middleware/mongodb-api-connections';
 import { Product } from '../models/Product';
 import { styles } from '../styles/productlist';
 import { RootStackParamList } from '../navigation/RootStackParamList';
@@ -22,12 +22,7 @@ const ProductListScreen: React.FC = () => {
 
     const fetchProducts = async () => {
         try {
-            const data = await getAllProducts();
-            if (data?.products) {
-                setProducts(data.products);
-            } else {
-                setProducts(data);
-            }
+            setProducts(await getAllProducts());
         } catch (error) {
             console.error('Erro ao buscar produtos:', error);
         } finally {

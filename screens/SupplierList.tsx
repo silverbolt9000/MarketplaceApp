@@ -6,15 +6,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
 import { getSuppliers } from '../services/middleware/mongodb-api-connections';
 
-// Tipo para fornecedor
-interface Supplier {
-  _id?: string;
-  supplierName: string;
-  supplierCNPJ: string;
-  supplierPhone: string;
-  supplierEmail: string;
-  supplierImage: string;
-}
+import { Supplier } from '../models/Supplier';
 
 // Tipo de navegação
 type SupplierListNavigationProp = StackNavigationProp<RootStackParamList, 'SupplierDetail' | 'SupplierRegistration'>;

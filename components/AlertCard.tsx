@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { AlertModel } from '../models/alert';
+import { AlertModel } from '../models/Alert';
 
 interface Props {
     alert: AlertModel;

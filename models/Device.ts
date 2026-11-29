@@ -8,9 +8,12 @@ export interface Device {
     _id: string;
     deviceId: string;
     name: string;
-    type: string;
+    type: 'solo' | 'clima' | 'irrigação' | 'colheita' | string;
     status: 'online' | 'offline';
-    location: DeviceLocation;
+    location?: DeviceLocation;
+    farmId?: string;
+    lastSeenAt?: string;
+    apiKey?: string; // só vem na criação
     createdAt?: string;
     updatedAt?: string;
 }

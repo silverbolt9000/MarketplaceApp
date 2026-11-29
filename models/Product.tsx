@@ -13,7 +13,9 @@ export interface ProductBase {
   productType: ProductType;
   additionalInfo?: Record<string, any>;
   category?: string;
-  supplierId: string;
+  supplierId: string | { _id: string; supplierName?: string; supplierPhone?: string; supplierEmail?: string; supplierWhatsApp?: string; supplierImage?: string };
+  unit?: string;
+  details?: Record<string, any>;
   blockchainHash?: string;
   blockchainTimestamp?: string;
 }

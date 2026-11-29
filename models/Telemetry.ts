@@ -1,9 +1,11 @@
 export interface TelemetryPayload {
+    temperatura?: number;
+    umidade?: number;
     temperature?: number;
     humidity?: number;
     pressure?: number;
     battery?: number;
-    [key: string]: number | undefined;
+    [key: string]: number | string | undefined;
 }
 
 export interface Telemetry {
@@ -14,5 +16,4 @@ export interface Telemetry {
     timestamp: string;
     createdAt?: string;
     updatedAt?: string;
-
 }

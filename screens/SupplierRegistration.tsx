@@ -3,6 +3,7 @@ import { ScrollView, Alert, View } from 'react-native';
 import { TextInput, Button, Title, Card, Divider, HelperText, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { createSupplier } from '../services/middleware/mongodb-api-connections';
+import { getErrorMessage } from '../services/middleware/api';
 import { styles } from '../styles/supplierregistration';
 import { Supplier } from '../models/Supplier';
 import { formatCNPJ, formatPhone } from '../utils/regex/Regex';
@@ -52,7 +53,7 @@ const SupplierRegistrationScreen: React.FC = () => {
             navigation.goBack();
         } catch (error) {
             console.error('Erro ao salvar fornecedor:', error);
-            Alert.alert('Erro', 'Não foi possível salvar o fornecedor.');
+            Alert.alert('Erro', getErrorMessage(error, 'Não foi possível salvar o fornecedor.'));
         } finally {
             setLoading(false);
         }

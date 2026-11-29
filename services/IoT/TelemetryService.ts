@@ -1,12 +1,12 @@
 import api from '../middleware/api';
-import { Telemetry } from '../../models/telemetry';
+import { Telemetry } from '../../models/Telemetry';
 
 export const TelemetryService = {
     getLatestByDevice: async (deviceId: string): Promise<Telemetry> => {
         const response = await api.get(
             `/devices/${deviceId}/telemetry/latest`
         );
-        return response.data.data;
+        return response.data;
     },
 
     create: async (
@@ -17,7 +17,13 @@ export const TelemetryService = {
             `/devices/${deviceId}/telemetry`,
             payload
         );
-        return response.data.data;
+        return response.data;
     },
 };
 export type { Telemetry };
+export const getTelemetryHistory = async (deviceId: string, from?: Date, to?: Date): Promise<Telemetry[]> => {
+    const response = await api.get(`/devices/${deviceId}/telemetry`, {
+        params: { from: from?.toISOString(), to: to?.toISOString() },
+    });
+    return response.data;
+};

@@ -4,7 +4,8 @@ import { Button, Text, Title } from 'react-native-paper';
 import { Picker } from '@react-native-picker/picker';
 import { launchImageLibrary, ImageLibraryOptions } from 'react-native-image-picker';
 import { styles } from '../styles/productregistration';
-import { getSuppliers, createProduct } from '../services/middleware/mongodb-api-connections';
+import { getMySuppliers, createProduct } from '../services/middleware/mongodb-api-connections';
+import { getErrorMessage } from '../services/middleware/api';
 import { Product, ProductType } from '../models/Product';
 import { formatCurrency, formatExpiryDate, formatMAPA } from '../utils/regex/Regex';
 
@@ -47,9 +48,12 @@ const ProductRegistrationScreen = () => {
     useEffect(() => {
         const fetchSuppliers = async () => {
             try {
-                const response = await getSuppliers();
-                console.log('Suppliers API:', response);
+                // Só os fornecedores que o usuário administra podem receber produtos
+                const response = await getMySuppliers();
                 setSuppliers(response);
+                if (response.length === 0) {
+                    Alert.alert('Fornecedor', 'Cadastre primeiro o seu fornecedor para poder adicionar produtos.');
+                }
             } catch (error) {
                 Alert.alert('Erro', 'Não foi possível carregar os fornecedores.');
             }
@@ -135,7 +139,7 @@ const ProductRegistrationScreen = () => {
             Alert.alert('Sucesso', 'Produto cadastrado com sucesso!');
             resetForm();
         } catch (error) {
-            Alert.alert('Erro', 'Não foi possível cadastrar o produto. Tente novamente.');
+            Alert.alert('Erro', getErrorMessage(error, 'Não foi possível cadastrar o produto. Tente novamente.'));
             console.error('Erro ao cadastrar produto:', error);
         }
     };

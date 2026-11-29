@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AlertModel } from '../models/alert';
+import { AlertModel } from '../models/Alert';
 import { AlertService } from '../services/IoT/AlertService';
 
 interface AlertsContextType {
@@ -19,15 +19,19 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
 
     const loadAlerts = async () => {
         setLoading(true);
-
-        const [alertsData, count] = await Promise.all([
-            AlertService.getActive(),
-            AlertService.getActiveCount(),
-        ]);
-
-        setAlerts(alertsData);
-        setAlertCount(count);
-        setLoading(false);
+        try {
+            const [alertsData, count] = await Promise.all([
+                AlertService.getActive(),
+                AlertService.getActiveCount(),
+            ]);
+            setAlerts(alertsData ?? []);
+            setAlertCount(count ?? 0);
+        } catch (error) {
+            // sem rede ou servidor fora: mantém os últimos alertas conhecidos
+            console.log('Não foi possível atualizar os alertas.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const resolve = async (id: string) => {

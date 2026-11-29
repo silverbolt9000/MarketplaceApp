@@ -3,9 +3,10 @@ import { View, Linking, Alert } from 'react-native';
 import { Card, Title, Paragraph, Button } from 'react-native-paper';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/RootStackParamList';
-import { formatCNPJ, formatPhone } from '../utils/regex/Regex';
+import { formatCNPJ, formatPhone, whatsappNumber } from '../utils/regex/Regex';
 import { styles } from '../styles/supplierdetails';
 import { getSupplierById } from '../services/middleware/mongodb-api-connections';
+import { Supplier } from '../models/Supplier';
 
 type SupplierDetailScreenRouteProp = RouteProp<RootStackParamList, 'SupplierDetail'>;
 
@@ -13,8 +14,7 @@ const SupplierDetailScreen: React.FC = () => {
     const route = useRoute<SupplierDetailScreenRouteProp>();
     const { supplierId } = route.params;
 
-    const [supplier, setSupplier] = useState({
-        supplierId: '',
+    const [supplier, setSupplier] = useState<Supplier>({
         supplierName: '',
         supplierCNPJ: '',
         supplierPhone: '',
@@ -44,7 +44,7 @@ const SupplierDetailScreen: React.FC = () => {
 
     // Função para abrir WhatsApp
     const openWhatsApp = (phoneNumber: string) => {
-        const url = `whatsapp://send?phone=${phoneNumber}`;
+        const url = `whatsapp://send?phone=${whatsappNumber(phoneNumber)}`;
         Linking.canOpenURL(url)
             .then(supported => {
                 if (supported) {
@@ -86,7 +86,7 @@ const SupplierDetailScreen: React.FC = () => {
     return (
         <View style={styles.container}>
             <Card>
-                <Card.Cover source={{ uri: supplier.supplierImage }} style={styles.supplierImage} />
+                {!!supplier.supplierImage && <Card.Cover source={{ uri: supplier.supplierImage }} style={styles.supplierImage} />}
                 <Card.Content>
                     <Title>{supplier.supplierName}</Title>
                     <Paragraph>CNPJ: {cnpj}</Paragraph>
@@ -97,7 +97,7 @@ const SupplierDetailScreen: React.FC = () => {
                     <Button
                         icon="whatsapp"
                         mode="outlined"
-                        onPress={() => supplier.supplierPhone ? openWhatsApp(supplier.supplierPhone) : Alert.alert('Erro', 'Número de telefone não disponível')}
+                        onPress={() => (supplier.supplierWhatsApp || supplier.supplierPhone) ? openWhatsApp(supplier.supplierWhatsApp || supplier.supplierPhone) : Alert.alert('Erro', 'Número de telefone não disponível')}
                         style={styles.button}
                     >
                         Contato via WhatsApp

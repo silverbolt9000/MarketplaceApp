@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { View, FlatList, Text, ActivityIndicator } from 'react-native';
 import { DevicesService } from '../../services/IoT/deviceService';
 import { TelemetryService } from '../../services/IoT/TelemetryService';
-import { Device } from '../../models/device';
-import { Telemetry } from '../../models/telemetry';
+import { Device } from '../../models/Device';
+import { Telemetry } from '../../models/Telemetry';
 
 interface DeviceWithTelemetry extends Device {
     telemetry?: Telemetry;
@@ -12,7 +12,7 @@ interface DeviceWithTelemetry extends Device {
 export const DevicesTelemetryScreen = () => {
     const [devices, setDevices] = useState<DeviceWithTelemetry[]>([]);
     const [loading, setLoading] = useState(true);
-    const formatValue = (value?: number, unit = '') =>
+    const formatValue = (value?: number | string, unit = '') =>
         typeof value === 'number' ? `${value}${unit}` : '--';
 
 

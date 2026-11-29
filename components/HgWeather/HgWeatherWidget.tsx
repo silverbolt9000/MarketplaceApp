@@ -8,6 +8,16 @@ import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { styles } from '../../styles/hgweatherwidget';
 import { getWeatherIcon } from '../../utils/WeatherIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Geolocation from '@react-native-community/geolocation';
+
+// Posição atual do GPS (ou null se não houver permissão/sinal)
+const getCoords = () => new Promise<{ lat: number; lon: number } | null>((resolve) => {
+    Geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
+    );
+});
 
 const WeatherWidget: React.FC = () => {
     const [weather, setWeather] = useState<any>(null);
@@ -30,8 +40,8 @@ const WeatherWidget: React.FC = () => {
 
             if (savedUseGPS === 'true') {
                 setUseGPS(true);
-                // Se GPS está ativado, busca por localização automática
-                await fetchWeather('');
+                // GPS ativado: busca pelas coordenadas do aparelho
+                await fetchWeather('', (await getCoords()) ?? undefined);
             } else if (savedCity && savedCity.trim() !== '') {
                 setCurrentCity(savedCity);
                 setUseGPS(false);
@@ -46,10 +56,8 @@ const WeatherWidget: React.FC = () => {
         }
     };
 
-    const fetchWeather = async (city: string) => {
-        console.log('Fetching weather for:', city || 'localização automática');
-        const data = await getWeather(city);
-        console.log('Weather data received:', data);
+    const fetchWeather = async (city: string, coords?: { lat: number; lon: number }) => {
+        const data = await getWeather(city, coords);
         setWeather(data);
         setLoading(false);
     };
