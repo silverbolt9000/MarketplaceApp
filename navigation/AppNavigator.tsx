@@ -29,6 +29,7 @@ import FarmRegistration from '../screens/FarmRegistration';
 import PlantGuardAI from '../screens/PlantGuardAI';
 import DevicesTelemetryScreen from '../screens/RealTimeMonitor/DevicesTelemetryScreen';
 import AlertScreen from '../screens/AlertScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -62,6 +63,7 @@ const AppNavigator: React.FC = () => {
             <Stack.Screen name="PlantGuardAI" component={PlantGuardAI} />
             <Stack.Screen name="DevicesTelemetryScreen" component={DevicesTelemetryScreen} />
             <Stack.Screen name="AlertScreen" component={AlertScreen} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
         </Stack.Navigator>
     );
 };

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Appbar, Badge } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { useHeader } from '../context/HeaderContext';
-import { useAlerts } from '../hooks/useAlerts';
+import { useAlerts } from '../context/AlertsContext';
 
 export default function MainHeader() {
     const navigation = useNavigation();
@@ -13,10 +13,7 @@ export default function MainHeader() {
     return (
         <Appbar.Header elevated>
             {header.showBackButton && (
-                <Appbar.BackAction
-                    onPress={() => navigation.goBack()}
-                    style={{ marginLeft: 8 }}
-                />
+                <Appbar.BackAction onPress={() => navigation.goBack()} style={{ marginLeft: 8 }} />
             )}
 
             <Appbar.Content title={header.title} />
@@ -27,16 +24,10 @@ export default function MainHeader() {
                         icon="bell-outline"
                         onPress={() => navigation.navigate('AlertScreen' as never)}
                     />
-
                     {alertCount > 0 && (
                         <Badge
                             size={18}
-                            style={{
-                                position: 'absolute',
-                                top: 6,
-                                right: 6,
-                                backgroundColor: '#e74c3c',
-                            }}
+                            style={{ position: 'absolute', top: 6, right: 6, backgroundColor: '#e74c3c' }}
                         >
                             {alertCount}
                         </Badge>
@@ -44,12 +35,11 @@ export default function MainHeader() {
                 </View>
             )}
 
-
-
             {header.showProfile && (
                 <Appbar.Action
                     icon="account-circle"
-                    onPress={() => navigation.navigate('FarmRegistration' as never)}
+                    accessibilityLabel="Minha conta"
+                    onPress={() => navigation.navigate('Profile' as never)}
                 />
             )}
         </Appbar.Header>

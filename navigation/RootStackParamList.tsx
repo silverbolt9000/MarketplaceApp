@@ -10,18 +10,19 @@ export type RootStackParamList = {
   Checkout: undefined;
   SupplierDetail: {
     supplierId: string;
-    supplierName: string;
-    supplierCNPJ: string;
-    supplierPhone: string;
-    supplierEmail: string;
-    supplierImage: string;
+    supplierName?: string;
+    supplierCNPJ?: string;
+    supplierPhone?: string;
+    supplierEmail?: string;
+    supplierImage?: string;
   };
   SupplierRegistration: undefined;
   SupplierList: undefined;
   RealTimeMonitor: undefined;
   CreditManagement: undefined;
-  OrderDetails: undefined;
-  OrderList: undefined;
+  OrderDetails: { orderId: string };
+  OrderList: { initialTab?: 'mine' | 'received' } | undefined;
+  Profile: undefined;
   ProductListForTrace: undefined;
   TrackingProductiveChain: { productId: string };
   CertificationProductiveChain: undefined;

@@ -11,7 +11,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth, UserRole } from '../context/AuthContext';
 import {
     AuthStackParamList,
 } from '../navigation/AuthNavigator';
@@ -27,6 +27,7 @@ const RegisterScreen: React.FC = () => {
         useNavigation<RegisterNavigationProp>();
 
     const { register } = useAuth();
+    const [role, setRole] = useState<UserRole>('producer');
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -75,7 +76,8 @@ const RegisterScreen: React.FC = () => {
             await register(
                 name.trim(),
                 email.trim(),
-                password
+                password,
+                role
             );
         } catch (error: any) {
             const message =
@@ -100,6 +102,23 @@ const RegisterScreen: React.FC = () => {
             <Text style={styles.subtitle}>
                 Comece a usar o DigiAgroNext
             </Text>
+
+            <View style={styles.roleRow}>
+                {([
+                    ['producer', 'Sou produtor'],
+                    ['supplier', 'Sou fornecedor'],
+                ] as [UserRole, string][]).map(([value, label]) => (
+                    <TouchableOpacity
+                        key={value}
+                        style={[styles.roleOption, role === value && styles.roleOptionActive]}
+                        onPress={() => setRole(value)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: role === value }}
+                    >
+                        <Text style={[styles.roleText, role === value && styles.roleTextActive]}>{label}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
 
             <TextInput
                 style={styles.input}
@@ -158,6 +177,34 @@ const RegisterScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+    roleRow: {
+        flexDirection: 'row',
+        gap: 8,
+        marginBottom: 12,
+    },
+
+    roleOption: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: '#2E7D32',
+        borderRadius: 8,
+        paddingVertical: 10,
+        alignItems: 'center',
+    },
+
+    roleOptionActive: {
+        backgroundColor: '#2E7D32',
+    },
+
+    roleText: {
+        color: '#2E7D32',
+        fontWeight: '600',
+    },
+
+    roleTextActive: {
+        color: '#fff',
+    },
+
     container: {
         flex: 1,
         justifyContent: 'center',

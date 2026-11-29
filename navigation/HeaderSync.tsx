@@ -29,7 +29,8 @@ const ROUTE_CONFIG: Record<
     SupplierDetail: { title: 'Detalhes do Fornecedor' },
     SupplierRegistration: { title: 'Cadastro de Fornecedor' },
 
-    OrderList: { title: 'Lista de Pedidos' },
+    OrderList: { title: 'Pedidos' },
+    Profile: { title: 'Minha conta' },
     OrderDetails: { title: 'Detalhes do Pedido' },
 
     RealTimeMonitor: { title: 'Monitoramento em Tempo Real' },
@@ -45,7 +46,7 @@ const ROUTE_CONFIG: Record<
 
     ProductListForTrace: { title: 'Produtos para Rastreio' },
 
-    FarmRegistration: { title: 'Dados da Fazenda' },
+    FarmRegistration: { title: 'Minhas fazendas' },
 
     PlantGuardAI: { title: 'PlantGuard AI' },
 
