@@ -6,15 +6,8 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
 import { getSuppliers } from '../services/middleware/mongodb-api-connections';
 
-// Tipo para fornecedor
-interface Supplier {
-  _id: string;
-  supplierName: string;
-  supplierCNPJ: string;
-  supplierPhone: string;
-  supplierEmail: string;
-  supplierImage: string;
-}
+import { Supplier } from '../models/Supplier';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 // Tipo de navegação
 type SupplierListNavigationProp = StackNavigationProp<RootStackParamList, 'SupplierDetail' | 'SupplierRegistration'>;
@@ -29,10 +22,11 @@ const SupplierList: React.FC = () => {
   useEffect(() => {
     const fetchSuppliers = async () => {
       try {
-        const data = await getSuppliers();
+        const data = await getSuppliers({ sellerType: 'supplier' });
         setSuppliers(data);
       } catch (error) {
         console.error('Erro ao carregar fornecedores:', error);
+        setError('Erro ao carregar fornecedores');
       } finally {
         setLoading(false);
       }
@@ -44,7 +38,7 @@ const SupplierList: React.FC = () => {
   // Função para navegar para os detalhes do fornecedor
   const navigateToSupplierDetail = (supplier: Supplier) => {
     navigation.navigate('SupplierDetail', {
-      supplierId: supplier._id,
+      supplierId: supplier._id || '',
       supplierName: supplier.supplierName,
       supplierCNPJ: supplier.supplierCNPJ,
       supplierPhone: supplier.supplierPhone,
@@ -70,7 +64,7 @@ const SupplierList: React.FC = () => {
           {suppliers.map((supplier) => (
             <Card key={supplier._id} style={styles.card}>
               <View style={styles.cardContent}>
-                <Avatar.Image size={64} source={{ uri: supplier.supplierImage }} />
+                <Avatar.Image size={64} source={{ uri: resolveImageUrl(supplier.supplierImage) }} />
                 <View style={styles.supplierInfo}>
                   <Title>{supplier.supplierName}</Title>
                   <Text>CNPJ: {supplier.supplierCNPJ}</Text>

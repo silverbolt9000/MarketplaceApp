@@ -8,7 +8,9 @@ export interface AlertModel {
     threshold?: number;
     severity: 'info' | 'warning' | 'critical';
     message: string;
-    read: boolean;
+    read?: boolean;
+    farmId?: string;
+    resolvedAt?: string;
     resolved: boolean;
     createdAt: string;
 }

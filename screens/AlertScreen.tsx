@@ -11,7 +11,7 @@ import AlertCard from '../components/AlertCard';
 import { AlertTabs } from '../components/AlertTabs';
 import { useAlerts } from '../hooks/useAlerts';
 import { AlertService } from '../services/IoT/AlertService';
-import { AlertModel } from '../models/alert';
+import { AlertModel } from '../models/Alert';
 
 export const AlertsScreen = () => {
     const { alerts, alertCount, loading, reload, resolve } = useAlerts();

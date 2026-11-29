@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, Button, StyleSheet } from 'react-native';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 interface ProductCardProps {
     id: string;
@@ -12,7 +13,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ productName, productPrice, productImage, onSelect }) => {
     return (
         <View style={styles.card}>
-            <Image source={{ uri: productImage }} style={styles.image} />
+            <Image source={{ uri: resolveImageUrl(productImage) }} style={styles.image} />
             <Text style={styles.name}>{productName}</Text>
             <Text style={styles.price}>${productPrice.toFixed(2)}</Text>
             <Button title="View Details" onPress={onSelect} />

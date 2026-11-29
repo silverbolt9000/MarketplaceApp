@@ -49,3 +49,9 @@ export const formatCurrency = (value: string) => {
         .replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.')
         .slice(0, 15); // Limita a 15 caracteres
 };
+
+/** Número no formato do WhatsApp (DDI 55 + DDD + número), só dígitos. */
+export const whatsappNumber = (value: string) => {
+    const d = (value || '').replace(/\D/g, '');
+    return d.length > 11 ? d : `55${d}`;
+};

@@ -18,7 +18,14 @@ const ROUTE_CONFIG: Record<
         showProfile: true,
     },
 
-    ProductList: { title: 'Lista de Produtos' },
+    ProductList: { title: 'Mercado' },
+    SellProduction: { title: 'Vender produção' },
+    MyListings: { title: 'Meus anúncios' },
+    Notifications: { title: 'Notificações' },
+    LotList: { title: 'Rastreabilidade' },
+    LotDetail: { title: 'Lote' },
+    DeviceRegistration: { title: 'Novo dispositivo' },
+    DeviceHistory: { title: 'Histórico do sensor' },
     ProductRegistration: { title: 'Cadastro de Produto' },
     ProductDetail: { title: 'Detalhes do Produto' },
 
@@ -29,7 +36,8 @@ const ROUTE_CONFIG: Record<
     SupplierDetail: { title: 'Detalhes do Fornecedor' },
     SupplierRegistration: { title: 'Cadastro de Fornecedor' },
 
-    OrderList: { title: 'Lista de Pedidos' },
+    OrderList: { title: 'Pedidos' },
+    Profile: { title: 'Minha conta' },
     OrderDetails: { title: 'Detalhes do Pedido' },
 
     RealTimeMonitor: { title: 'Monitoramento em Tempo Real' },
@@ -45,7 +53,7 @@ const ROUTE_CONFIG: Record<
 
     ProductListForTrace: { title: 'Produtos para Rastreio' },
 
-    FarmRegistration: { title: 'Dados da Fazenda' },
+    FarmRegistration: { title: 'Minhas fazendas' },
 
     PlantGuardAI: { title: 'PlantGuard AI' },
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { getWeather } from '../../services/HgWeather/hgWeatherAPI';
@@ -8,6 +8,16 @@ import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { styles } from '../../styles/hgweatherwidget';
 import { getWeatherIcon } from '../../utils/WeatherIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Geolocation from '@react-native-community/geolocation';
+
+// Posição atual do GPS (ou null se não houver permissão/sinal)
+const getCoords = () => new Promise<{ lat: number; lon: number } | null>((resolve) => {
+    Geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
+    );
+});
 
 const WeatherWidget: React.FC = () => {
     const [weather, setWeather] = useState<any>(null);
@@ -15,23 +25,32 @@ const WeatherWidget: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [currentCity, setCurrentCity] = useState('');
     const [useGPS, setUseGPS] = useState(false);
+    // Evita nova consulta a cada vez que a Home recebe foco
+    const lastFetch = useRef<{ key: string; at: number; ok: boolean } | null>(null);
 
     useEffect(() => {
-        loadCityAndWeather();
+        loadCityAndWeather(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Carrega a cidade salva e depois o clima
-    const loadCityAndWeather = async () => {
+    const loadCityAndWeather = async (force = false) => {
         try {
             const savedCity = await AsyncStorage.getItem('weatherCity');
-            const savedUseGPS = await AsyncStorage.getItem('useGPS'); // Mudei o nome da variável
+            const savedUseGPS = await AsyncStorage.getItem('useGPS');
 
-            console.log('Configurações carregadas:', { savedCity, savedUseGPS });
+            // Só consulta de novo se a configuração mudou, se passou 10 min desde o último
+            // sucesso ou 1 min desde a última falha.
+            const key = `${savedCity ?? ''}|${savedUseGPS ?? ''}`;
+            const last = lastFetch.current;
+            const wait = last?.ok ? 10 * 60 * 1000 : 60 * 1000;
+            if (!force && last && last.key === key && Date.now() - last.at < wait) return;
+            lastFetch.current = { key, at: Date.now(), ok: false };
 
             if (savedUseGPS === 'true') {
                 setUseGPS(true);
-                // Se GPS está ativado, busca por localização automática
-                await fetchWeather('');
+                // GPS ativado: busca pelas coordenadas do aparelho
+                await fetchWeather('', (await getCoords()) ?? undefined);
             } else if (savedCity && savedCity.trim() !== '') {
                 setCurrentCity(savedCity);
                 setUseGPS(false);
@@ -41,15 +60,14 @@ const WeatherWidget: React.FC = () => {
                 await fetchWeather('');
             }
         } catch (error) {
-            console.error('Erro ao carregar configurações:', error);
+            console.log('Erro ao carregar configurações do clima:', error);
             await fetchWeather('');
         }
     };
 
-    const fetchWeather = async (city: string) => {
-        console.log('Fetching weather for:', city || 'localização automática');
-        const data = await getWeather(city);
-        console.log('Weather data received:', data);
+    const fetchWeather = async (city: string, coords?: { lat: number; lon: number }) => {
+        const data = await getWeather(city, coords);
+        if (data && lastFetch.current) lastFetch.current.ok = true;
         setWeather(data);
         setLoading(false);
     };
@@ -57,7 +75,6 @@ const WeatherWidget: React.FC = () => {
     // Atualiza o widget quando a tela recebe foco
     React.useEffect(() => {
         const unsubscribe = navigation.addListener('focus', () => {
-            console.log('Tela em foco - atualizando clima');
             loadCityAndWeather();
         });
 
@@ -75,7 +92,7 @@ const WeatherWidget: React.FC = () => {
     if (!weather) {
         return (
             <View style={styles.loadingContainer}>
-                <Text style={styles.loadingText}>Erro ao carregar o clima.</Text>
+                <Text style={styles.loadingText}>Clima indisponível no momento.</Text>
             </View>
         );
     }
@@ -106,9 +123,13 @@ const WeatherWidget: React.FC = () => {
                 <View style={styles.row}>
                     <Image source={iconSource} style={styles.icon} />
                     <View style={styles.tempContainer}>
-                        <Text style={styles.day}>Dia: {weather.forecast[0].date}, {weather.forecast[0].weekday}</Text>
+                        {!!weather.forecast?.[0] && (
+                            <Text style={styles.day}>Dia: {weather.forecast[0].date}, {weather.forecast[0].weekday}</Text>
+                        )}
                         <Text style={styles.temperature}>{weather.temp}°</Text>
-                        <Text style={styles.minMax}>Min: {weather.forecast[0].min}°  Max: {weather.forecast[0].max}°</Text>
+                        {!!weather.forecast?.[0] && (
+                            <Text style={styles.minMax}>Min: {weather.forecast[0].min}°  Max: {weather.forecast[0].max}°</Text>
+                        )}
                     </View>
                 </View>
 

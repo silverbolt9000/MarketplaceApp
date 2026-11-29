@@ -11,6 +11,7 @@ import { getSuppliers, getAllProducts } from '../services/middleware/mongodb-api
 import { styles as oldStyles } from '../styles/home';
 import { useHeader } from '../context/HeaderContext';
 import MainHeader from 'components/MainHeader';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -18,8 +19,6 @@ const { width: screenWidth } = Dimensions.get('window');
 type HomeScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Home'>;
 
 export default function HomeScreen() {
-  console.log('Home render iniciou');
-  console.count('Home render');
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -40,11 +39,9 @@ export default function HomeScreen() {
 
     async function fetchData() {
       try {
-        console.log('📡 Buscando dados da Home');
-
         const [suppliersRes, productsRes] = await Promise.allSettled([
-          getSuppliers(),
-          getAllProducts(),
+          getSuppliers({ sellerType: 'supplier' }),
+          getAllProducts({ listingType: 'produce', limit: 8 }),
         ]);
 
         if (!mounted) return;
@@ -111,7 +108,7 @@ export default function HomeScreen() {
           {quickActions.map(action => (
             <TouchableOpacity
               key={action.label}
-              onPress={() => navigation.navigate(action.route as any)}
+              onPress={() => (navigation as any).navigate(action.route, action.params)}
               style={{
                 width: '28%',
                 margin: '2%',
@@ -130,8 +127,47 @@ export default function HomeScreen() {
           ))}
         </View>
 
+        {/* PRODUÇÃO À VENDA */}
+        <Text style={sectionTitle}>Produção à venda</Text>
+        {products.length === 0 ? (
+          <TouchableOpacity onPress={() => navigation.navigate('MyListings')} style={{ marginHorizontal: 15, marginBottom: 8 }}>
+            <Text style={{ color: '#666' }}>Nenhuma produção anunciada ainda. Toque aqui para anunciar a sua.</Text>
+          </TouchableOpacity>
+        ) : (
+          <Carousel
+            data={products}
+            width={screenWidth}
+            height={230}
+            loop={products.length > 1}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('ProductDetail', { productId: item._id })}
+              >
+                <Card style={{ marginHorizontal: 10 }}>
+                  {!!item.productImage && <Card.Cover source={{ uri: resolveImageUrl(item.productImage) }} style={{ height: 120 }} />}
+                  <Card.Content>
+                    <Text style={{ fontSize: 18, fontWeight: '700' }}>{item.productName}</Text>
+                    <Text>
+                      R$ {Number(item.productPrice).toFixed(2)} / {item.unit ?? 'unidade'} · {item.productQuantity} disponíveis
+                    </Text>
+                    <Text style={{ color: '#666' }} numberOfLines={1}>
+                      {[item.supplierId?.supplierName, [item.farmId?.address?.city, item.farmId?.address?.state].filter(Boolean).join('/')].filter(Boolean).join(' · ')}
+                    </Text>
+                  </Card.Content>
+                </Card>
+              </TouchableOpacity>
+            )}
+          />
+        )}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('ProductList', { listingType: 'produce' })}
+          style={{ alignSelf: 'center', marginVertical: 8 }}
+        >
+          <Text style={{ color: '#0a7' }}>Ver todo o mercado da produção</Text>
+        </TouchableOpacity>
+
         {/* SUPPLIERS */}
-        <Text style={sectionTitle}>Fornecedores em Destaque</Text>
+        <Text style={sectionTitle}>Fornecedores de insumos</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
           {suppliers.map((supplier: any) => (
             <TouchableOpacity
@@ -146,7 +182,7 @@ export default function HomeScreen() {
               })}
             >
               <Card style={cardStyle}>
-                <Card.Cover source={{ uri: supplier.supplierImage }} style={{ height: 90 }} />
+                <Card.Cover source={{ uri: resolveImageUrl(supplier.supplierImage) }} style={{ height: 90 }} />
                 <Card.Content>
                   <Text>{supplier.supplierName}</Text>
                 </Card.Content>
@@ -162,30 +198,6 @@ export default function HomeScreen() {
           <Text style={{ color: '#0a7' }}>Ver mais fornecedores</Text>
         </TouchableOpacity>
 
-        {/* PRODUCTS */}
-        <Text style={sectionTitle}>Produtos em Destaque</Text>
-
-        <Carousel
-          data={products}
-          width={screenWidth}
-          height={220}
-          loop
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() => navigation.navigate('ProductDetail', { productId: item._id })}
-            >
-              <Card style={{ marginHorizontal: 10 }}>
-                <Card.Cover source={{ uri: item.productImage }} />
-                <Card.Content>
-                  <Text style={{ fontSize: 18, fontWeight: '700' }}>
-                    {item.productName}
-                  </Text>
-                  <Text>{item.productDescription}</Text>
-                </Card.Content>
-              </Card>
-            </TouchableOpacity>
-          )}
-        />
       </ScrollView>
     </>
   );
@@ -215,14 +227,16 @@ const cardStyle = {
   shadowRadius: 3.84,
 };
 
-const quickActions = [
+const quickActions: { icon: string; label: string; route: string; params?: object }[] = [
+  { icon: 'storefront', label: 'Mercado da produção', route: 'ProductList', params: { listingType: 'produce' } },
+  { icon: 'sprout', label: 'Vender produção', route: 'MyListings' },
+  { icon: 'package-variant', label: 'Insumos', route: 'ProductList', params: { listingType: 'input' } },
   { icon: 'account-group', label: 'Fornecedores', route: 'SupplierList' },
-  { icon: 'package-variant', label: 'Produtos', route: 'ProductList' },
-  { icon: 'leaf', label: 'Agri Precision', route: 'PrecisionAgriculture' },
-  { icon: 'barcode-scan', label: 'Rastrear', route: 'ProductListForTrace' },
+  { icon: 'receipt', label: 'Pedidos', route: 'OrderList' },
+  { icon: 'barn', label: 'Fazendas', route: 'FarmRegistration' },
   { icon: 'radar', label: 'Monitoramento', route: 'DevicesTelemetryScreen' },
-  { icon: 'factory', label: 'Cadastro Fazenda', route: 'FarmRegistration' },
   { icon: 'robot', label: 'PlantGuard AI', route: 'PlantGuardAI' },
-  { icon: 'cart', label: 'Pedidos', route: 'OrderList' },
+  { icon: 'qrcode', label: 'Rastreabilidade', route: 'LotList' },
+  { icon: 'leaf', label: 'Agri Precision', route: 'PrecisionAgriculture' },
   { icon: 'cog', label: 'Opções', route: 'Options' },
 ];

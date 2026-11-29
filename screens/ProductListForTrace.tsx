@@ -3,12 +3,12 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator }
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
-import { getAllProducts } from '../controllers/ProductController';
+import { getAllProducts } from '../services/middleware/mongodb-api-connections';
 
 interface Product {
     _id?: string;
-    name: string;
-    description?: string;
+    productName: string;
+    productDescription?: string;
 }
 
 // Tipagem da navegação para esta tela
@@ -26,7 +26,7 @@ const ProductListForTrace = () => {
     const fetchProducts = async () => {
         try {
             const data = await getAllProducts();
-            setProducts(data);
+            setProducts(data as Product[]);
         } catch (error) {
             console.error('Erro ao buscar produtos:', error);
         } finally {
@@ -53,8 +53,8 @@ const ProductListForTrace = () => {
                             })
                         }
                     >
-                        <Text style={styles.name}>{item.name}</Text>
-                        {item.description && <Text>{item.description}</Text>}
+                        <Text style={styles.name}>{item.productName}</Text>
+                        {!!item.productDescription && <Text numberOfLines={2}>{item.productDescription}</Text>}
                     </TouchableOpacity>
                 )}
             />

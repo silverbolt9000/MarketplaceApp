@@ -1,61 +1,25 @@
+import { api } from '../middleware/api';
 
-import axios from 'axios';
-import { URI, Authorization } from './APIKEY';
-
-// Retorna clima atual + previsão (até 15 dias)
-export const getWeather = async (city_name: string) => {
+/**
+ * Clima via backend (/api/weather), que guarda a chave da HG Brasil.
+ * Passe o nome da cidade ou as coordenadas do GPS.
+ */
+export const getWeather = async (city_name?: string, coords?: { lat: number; lon: number }) => {
     try {
-        const params: any = {
-            key: Authorization,
-            format: 'json-cors'
-        };
+        const params: Record<string, string | number> = {};
+        if (city_name && city_name.trim() !== '') params.city_name = city_name.trim();
+        else if (coords) { params.lat = coords.lat; params.lon = coords.lon; }
 
-        // Se uma cidade foi fornecida, usa por nome
-        if (city_name && city_name.trim() !== '') {
-            params.city_name = city_name;
-            console.log('Buscando por cidade:', city_name);
-        } else {
-            // Se não há cidade específica, usa localização por IP
-            console.log('Buscando por localização automática');
-            params.user_ip = 'remote';
-        }
-
-        const response = await axios.get(URI, {
-            params,
-            timeout: 10000
-        });
-
-        console.log('Resposta completa da API:', response.data);
-
-        if (response.data?.results) {
-            return response.data.results;
-        } else {
-            throw new Error('Resposta inesperada da API: ' + JSON.stringify(response.data));
-        }
+        const { data } = await api.get('/weather', { params });
+        return data;
     } catch (error: any) {
-        console.error('Erro ao buscar o clima:', error.response?.data || error.message);
+        // console.log (e não console.error) para não abrir a tela vermelha do LogBox em dev
+        console.log('Clima indisponível:', error.response?.data?.message || error.message);
         return null;
     }
 };
 
-// Pega apenas os próximos 15 dias
-export const get15DayForecast = async (city_name?: string) => {
-    try {
-        const params: any = {
-            key: Authorization,
-            format: 'json',
-            user_ip: 'remote'
-        };
-
-        if (city_name && city_name.trim() !== '') {
-            params.city_name = city_name;
-        }
-
-        const response = await axios.get(URI, { params });
-
-        return response.data?.results?.forecast || [];
-    } catch (error) {
-        console.error('Erro ao buscar previsão de 15 dias:', error);
-        return null;
-    }
+export const get15DayForecast = async (city_name?: string, coords?: { lat: number; lon: number }) => {
+    const data = await getWeather(city_name, coords);
+    return data?.forecast ?? null;
 };
