@@ -9,7 +9,9 @@ export interface OrderItem {
     name: string;
     unit?: string;
     image?: string;
+    listedUnitPrice?: number;
     unitPrice: number;
+    proposed?: boolean;
     quantity: number;
     subtotal: number;
 }
@@ -29,6 +31,8 @@ export interface Order {
     buyerId: string | { _id: string; name: string; email: string; phone?: string };
     supplierId: string | { _id: string; supplierName: string; supplierPhone?: string; supplierWhatsApp?: string; supplierEmail?: string };
     farmId?: string;
+    orderType?: 'input' | 'produce';
+    hasProposal?: boolean;
     items: OrderItem[];
     itemsTotal: number;
     shippingCost: number;
@@ -45,7 +49,7 @@ export interface Order {
 }
 
 export interface CreateOrderInput {
-    items: { productId: string; quantity: number }[];
+    items: { productId: string; quantity: number; proposedUnitPrice?: number }[];
     paymentMethod: PaymentMethod;
     shippingMethod: ShippingMethod;
     farmId?: string;
@@ -55,7 +59,7 @@ export interface CreateOrderInput {
 }
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-    pending: 'Aguardando fornecedor',
+    pending: 'Aguardando vendedor',
     confirmed: 'Confirmado',
     preparing: 'Em separação',
     shipped: 'Enviado',
@@ -93,5 +97,5 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 export const SHIPPING_LABEL: Record<ShippingMethod, string> = {
     normal: 'Entrega normal',
     express: 'Entrega expressa',
-    pickup: 'Retirar no fornecedor',
+    pickup: 'Retirar no vendedor',
 };

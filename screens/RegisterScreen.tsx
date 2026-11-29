@@ -105,8 +105,9 @@ const RegisterScreen: React.FC = () => {
 
             <View style={styles.roleRow}>
                 {([
-                    ['producer', 'Sou produtor'],
-                    ['supplier', 'Sou fornecedor'],
+                    ['producer', 'Produtor'],
+                    ['buyer', 'Comprador'],
+                    ['supplier', 'Fornecedor'],
                 ] as [UserRole, string][]).map(([value, label]) => (
                     <TouchableOpacity
                         key={value}

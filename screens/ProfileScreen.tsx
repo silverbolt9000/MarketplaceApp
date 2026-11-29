@@ -8,7 +8,8 @@ import { useAuth } from '../context/AuthContext';
 
 const ROLE_LABEL: Record<string, string> = {
     producer: 'Produtor rural',
-    supplier: 'Fornecedor',
+    supplier: 'Fornecedor de insumos',
+    buyer: 'Comprador',
     admin: 'Administrador',
 };
 
@@ -51,13 +52,19 @@ const ProfileScreen: React.FC = () => {
                 />
                 <Divider />
                 <List.Item
+                    title="Meus anúncios (venda da produção)"
+                    left={(p) => <List.Icon {...p} icon="sprout" />}
+                    onPress={() => navigation.navigate('MyListings')}
+                />
+                <Divider />
+                <List.Item
                     title="Meus pedidos"
                     left={(p) => <List.Icon {...p} icon="receipt" />}
                     onPress={() => navigation.navigate('OrderList', { initialTab: 'mine' })}
                 />
                 <Divider />
                 <List.Item
-                    title="Pedidos recebidos (fornecedor)"
+                    title="Pedidos e propostas recebidos"
                     left={(p) => <List.Icon {...p} icon="truck-delivery" />}
                     onPress={() => navigation.navigate('OrderList', { initialTab: 'received' })}
                 />

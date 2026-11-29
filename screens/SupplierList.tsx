@@ -21,7 +21,7 @@ const SupplierList: React.FC = () => {
   useEffect(() => {
     const fetchSuppliers = async () => {
       try {
-        const data = await getSuppliers();
+        const data = await getSuppliers({ sellerType: 'supplier' });
         setSuppliers(data);
       } catch (error) {
         console.error('Erro ao carregar fornecedores:', error);

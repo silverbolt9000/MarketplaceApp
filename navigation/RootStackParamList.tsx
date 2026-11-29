@@ -4,7 +4,9 @@ export type RootStackParamList = {
   {
     productId: string;
   };
-  ProductList: undefined;
+  ProductList: { listingType?: 'input' | 'produce' } | undefined;
+  SellProduction: { productId?: string } | undefined;
+  MyListings: undefined;
   ProductRegistration: undefined;
   Cart: undefined;
   Checkout: undefined;

@@ -38,6 +38,17 @@ export const updateProduct = async (id: string, changes: Record<string, any>): P
     return data;
 };
 
+/** Pausa o anúncio (some do mercado; pode ser reativado com updateProduct(id, { active: true })) */
+export const pauseProduct = async (id: string): Promise<void> => {
+    await api.delete(`/products/${id}`);
+};
+
+/** Produtos/anúncios das lojas e bancas do usuário logado (inclui pausados) */
+export const getMyProducts = async (listingType?: 'input' | 'produce'): Promise<Product[]> => {
+    const { data } = await api.get('/products/mine', { params: { listingType } });
+    return data;
+};
+
 /* =========================== SUPPLIERS =========================== */
 
 export const getSuppliers = async (params: ListParams = {}): Promise<Supplier[]> => {
@@ -55,6 +66,15 @@ export const getSupplierById = async (id: string): Promise<Supplier> => {
 
 export const getSupplierProducts = async (id: string): Promise<Product[]> => {
     const { data } = await api.get(`/suppliers/${id}/products`);
+    return data;
+};
+
+/**
+ * Banca do produtor para vender a produção de uma fazenda.
+ * Se já existir para a fazenda, a API devolve a existente.
+ */
+export const ensureProducerStore = async (farmId: string): Promise<Supplier> => {
+    const { data } = await api.post('/suppliers', { sellerType: 'producer', farmId });
     return data;
 };
 

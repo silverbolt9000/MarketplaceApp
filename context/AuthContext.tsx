@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import api, { isNetworkError, setAuthToken, setUnauthorizedHandler } from '../services/middleware/api';
 
-export type UserRole = 'producer' | 'supplier' | 'admin';
+export type UserRole = 'producer' | 'supplier' | 'buyer' | 'admin';
 
 export interface User {
     id: string;

@@ -18,7 +18,9 @@ const ROUTE_CONFIG: Record<
         showProfile: true,
     },
 
-    ProductList: { title: 'Lista de Produtos' },
+    ProductList: { title: 'Mercado' },
+    SellProduction: { title: 'Vender produção' },
+    MyListings: { title: 'Meus anúncios' },
     ProductRegistration: { title: 'Cadastro de Produto' },
     ProductDetail: { title: 'Detalhes do Produto' },
 
