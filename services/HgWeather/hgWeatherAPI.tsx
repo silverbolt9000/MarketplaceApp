@@ -13,7 +13,8 @@ export const getWeather = async (city_name?: string, coords?: { lat: number; lon
         const { data } = await api.get('/weather', { params });
         return data;
     } catch (error: any) {
-        console.error('Erro ao buscar o clima:', error.response?.data || error.message);
+        // console.log (e não console.error) para não abrir a tela vermelha do LogBox em dev
+        console.log('Clima indisponível:', error.response?.data?.message || error.message);
         return null;
     }
 };
