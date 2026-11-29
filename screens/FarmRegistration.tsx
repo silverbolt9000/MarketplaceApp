@@ -3,8 +3,10 @@ import { ScrollView, StyleSheet, Text, View, ActivityIndicator } from 'react-nat
 import { getFarmData } from '../services/middleware/mongodb-api-connections';
 import { Card, Title, Avatar, Divider, Button } from 'react-native-paper';
 import { styles } from '../styles/farmregistration';
+import { useAuth } from '../context/AuthContext';
 
 const FarmDataScreen = () => {
+    const { logout } = useAuth();
     const [farm, setFarm] = useState<any>(null);
     const [loading, setLoading] = useState(true);
 
@@ -73,7 +75,7 @@ const FarmDataScreen = () => {
                     <Button
                         icon="logout"
                         mode="contained"
-                        disabled
+                        onPress={logout}
                         style={styles.button}
                     >
                         Sair

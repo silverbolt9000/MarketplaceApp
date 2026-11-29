@@ -8,7 +8,7 @@ import { getSuppliers } from '../services/middleware/mongodb-api-connections';
 
 // Tipo para fornecedor
 interface Supplier {
-  _id: string;
+  _id?: string;
   supplierName: string;
   supplierCNPJ: string;
   supplierPhone: string;
@@ -33,6 +33,7 @@ const SupplierList: React.FC = () => {
         setSuppliers(data);
       } catch (error) {
         console.error('Erro ao carregar fornecedores:', error);
+        setError('Erro ao carregar fornecedores');
       } finally {
         setLoading(false);
       }
@@ -44,7 +45,7 @@ const SupplierList: React.FC = () => {
   // Função para navegar para os detalhes do fornecedor
   const navigateToSupplierDetail = (supplier: Supplier) => {
     navigation.navigate('SupplierDetail', {
-      supplierId: supplier._id,
+      supplierId: supplier._id || '',
       supplierName: supplier.supplierName,
       supplierCNPJ: supplier.supplierCNPJ,
       supplierPhone: supplier.supplierPhone,

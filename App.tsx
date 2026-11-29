@@ -5,19 +5,26 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 
 import { store } from './redux/store';
+
 import { HeaderProvider, useHeader } from './context/HeaderContext';
+import { AlertsProvider } from './context/AlertsContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
 import AppNavigator from './navigation/AppNavigator';
+import AuthNavigator from './navigation/AuthNavigator';
+
 import MainHeader from './components/MainHeader';
+import HeaderAlertSync from './navigation/HeaderAlertSync';
+
 import { navigationRef } from './navigation/navigationRef';
 import { syncHeaderWithRoute } from './navigation/HeaderSync';
-import HeaderAlertSync from './navigation/HeaderAlertSync';
-import { AlertsProvider } from './context/AlertsContext';
 
 const NavigationWithHeaderSync = () => {
   const { setHeader } = useHeader();
 
   const updateHeader = () => {
     const config = syncHeaderWithRoute();
+
     if (!config) return;
 
     setHeader({
@@ -43,15 +50,37 @@ const NavigationWithHeaderSync = () => {
   );
 };
 
+const AppContent = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
+  if (!user) {
+    return (
+      <NavigationContainer>
+        <AuthNavigator />
+      </NavigationContainer>
+    );
+  }
+
+  return (
+    <HeaderProvider>
+      <AlertsProvider>
+        <NavigationWithHeaderSync />
+      </AlertsProvider>
+    </HeaderProvider>
+  );
+};
+
 export default function App() {
   return (
     <ReduxProvider store={store}>
       <PaperProvider>
-        <HeaderProvider>
-          <AlertsProvider>
-            <NavigationWithHeaderSync />
-          </AlertsProvider>
-        </HeaderProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
       </PaperProvider>
     </ReduxProvider>
   );
