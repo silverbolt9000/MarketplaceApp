@@ -7,6 +7,7 @@ import { RootStackParamList } from '../navigation/RootStackParamList';
 import { getSuppliers } from '../services/middleware/mongodb-api-connections';
 
 import { Supplier } from '../models/Supplier';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 // Tipo de navegação
 type SupplierListNavigationProp = StackNavigationProp<RootStackParamList, 'SupplierDetail' | 'SupplierRegistration'>;
@@ -63,7 +64,7 @@ const SupplierList: React.FC = () => {
           {suppliers.map((supplier) => (
             <Card key={supplier._id} style={styles.card}>
               <View style={styles.cardContent}>
-                <Avatar.Image size={64} source={{ uri: supplier.supplierImage }} />
+                <Avatar.Image size={64} source={{ uri: resolveImageUrl(supplier.supplierImage) }} />
                 <View style={styles.supplierInfo}>
                   <Title>{supplier.supplierName}</Title>
                   <Text>CNPJ: {supplier.supplierCNPJ}</Text>

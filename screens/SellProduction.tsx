@@ -10,6 +10,7 @@ import {
 import { getErrorMessage } from '../services/middleware/api';
 import { Farm } from '../models/Farm';
 import { PRODUCE_TYPES, PRODUCE_UNITS, PRODUCT_TYPE_LABEL, ProduceType } from '../models/Product';
+import ImagePickerField from '../components/ImagePickerField';
 
 type Nav = StackNavigationProp<RootStackParamList, 'SellProduction'>;
 
@@ -177,7 +178,7 @@ const SellProduction: React.FC = () => {
                 <TextInput label="Pedido mínimo" value={minOrder} onChangeText={setMinOrder} keyboardType="decimal-pad" mode="outlined" style={[styles.input, styles.flex]} />
                 <TextInput label="Safra" value={harvest} onChangeText={setHarvest} mode="outlined" style={[styles.input, styles.flex]} />
             </View>
-            <TextInput label="Link de uma foto (opcional)" value={image} onChangeText={setImage} autoCapitalize="none" mode="outlined" style={styles.input} />
+            <ImagePickerField label="Foto da produção" value={image} onChange={(url) => setImage(url ?? '')} folder="products" />
 
             <Button mode="contained" buttonColor="#2E7D32" onPress={save} loading={saving} disabled={saving} style={styles.button}>
                 {editId ? 'Salvar alterações' : 'Publicar anúncio'}

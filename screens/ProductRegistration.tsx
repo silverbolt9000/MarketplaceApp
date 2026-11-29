@@ -6,6 +6,8 @@ import { launchImageLibrary, ImageLibraryOptions } from 'react-native-image-pick
 import { styles } from '../styles/productregistration';
 import { getMySuppliers, createProduct } from '../services/middleware/mongodb-api-connections';
 import { getErrorMessage } from '../services/middleware/api';
+import { uploadImage } from '../services/uploadService';
+import { isLocalFile } from '../utils/imageUrl';
 import { Product, ProductType } from '../models/Product';
 import { formatCurrency, formatExpiryDate, formatMAPA } from '../utils/regex/Regex';
 
@@ -90,7 +92,7 @@ const ProductRegistrationScreen = () => {
             productDescription: description,
             productPrice: parseFloat(price),
             productQuantity: stock ? parseInt(stock) : 0,
-            productImage: image || undefined,
+            productImage: image || undefined, // trocado pela URL do servidor abaixo, se for foto local
             productType: category,
             supplierId: supplier,
             category,
@@ -134,6 +136,9 @@ const ProductRegistrationScreen = () => {
         }
 
         try {
+            if (isLocalFile(finalProduct.productImage)) {
+                finalProduct = { ...finalProduct, productImage: await uploadImage(finalProduct.productImage!, 'products') };
+            }
             await createProduct(finalProduct);
             console.log('Produto cadastrado com sucesso:', finalProduct);
             Alert.alert('Sucesso', 'Produto cadastrado com sucesso!');

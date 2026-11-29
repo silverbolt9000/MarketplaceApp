@@ -10,6 +10,7 @@ import {
 } from '../models/Product';
 import { styles } from '../styles/productlist';
 import { RootStackParamList } from '../navigation/RootStackParamList';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 type NavigationProp = StackNavigationProp<RootStackParamList, 'ProductList'>;
 
@@ -85,7 +86,7 @@ const ProductListScreen: React.FC = () => {
                     return (
                         <TouchableOpacity onPress={() => navigation.navigate('ProductDetail', { productId: item._id! })}>
                             <View style={styles.card}>
-                                <Image source={{ uri: item.productImage || 'https://via.placeholder.com/80' }} style={styles.image} />
+                                <Image source={{ uri: resolveImageUrl(item.productImage) || 'https://via.placeholder.com/80' }} style={styles.image} />
                                 <View style={styles.info}>
                                     <Text style={styles.name}>{item.productName}</Text>
                                     <Text style={styles.price}>

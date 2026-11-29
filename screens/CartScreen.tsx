@@ -8,6 +8,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/RootStackParamList';
 import { Button, Card, IconButton, TextInput } from 'react-native-paper';
 import { styles } from '../styles/cartscreen';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 type CartScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Cart'>;
 
@@ -39,7 +40,7 @@ const CartScreen: React.FC = () => {
                         <Card key={item.id} style={styles.card}>
                             <View style={styles.itemContainer}>
                                 <Image
-                                    source={{ uri: item.image || 'https://via.placeholder.com/80' }}
+                                    source={{ uri: resolveImageUrl(item.image) || 'https://via.placeholder.com/80' }}
                                     style={styles.image}
                                 />
                                 <View style={styles.info}>

@@ -7,6 +7,7 @@ import { formatCNPJ, formatPhone, whatsappNumber } from '../utils/regex/Regex';
 import { styles } from '../styles/supplierdetails';
 import { getSupplierById } from '../services/middleware/mongodb-api-connections';
 import { Supplier } from '../models/Supplier';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 type SupplierDetailScreenRouteProp = RouteProp<RootStackParamList, 'SupplierDetail'>;
 
@@ -86,7 +87,7 @@ const SupplierDetailScreen: React.FC = () => {
     return (
         <View style={styles.container}>
             <Card>
-                {!!supplier.supplierImage && <Card.Cover source={{ uri: supplier.supplierImage }} style={styles.supplierImage} />}
+                {!!supplier.supplierImage && <Card.Cover source={{ uri: resolveImageUrl(supplier.supplierImage) }} style={styles.supplierImage} />}
                 <Card.Content>
                     <Title>{supplier.supplierName}</Title>
                     <Paragraph>CNPJ: {cnpj}</Paragraph>
