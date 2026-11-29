@@ -58,6 +58,12 @@ const ProfileScreen: React.FC = () => {
                 />
                 <Divider />
                 <List.Item
+                    title="Rastreabilidade (lotes e QR code)"
+                    left={(p) => <List.Icon {...p} icon="qrcode" />}
+                    onPress={() => navigation.navigate('LotList')}
+                />
+                <Divider />
+                <List.Item
                     title="Meus pedidos"
                     left={(p) => <List.Icon {...p} icon="receipt" />}
                     onPress={() => navigation.navigate('OrderList', { initialTab: 'mine' })}

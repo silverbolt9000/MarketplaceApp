@@ -11,6 +11,7 @@ import { getSuppliers, getAllProducts } from '../services/middleware/mongodb-api
 import { styles as oldStyles } from '../styles/home';
 import { useHeader } from '../context/HeaderContext';
 import MainHeader from 'components/MainHeader';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -143,7 +144,7 @@ export default function HomeScreen() {
                 onPress={() => navigation.navigate('ProductDetail', { productId: item._id })}
               >
                 <Card style={{ marginHorizontal: 10 }}>
-                  {!!item.productImage && <Card.Cover source={{ uri: item.productImage }} style={{ height: 120 }} />}
+                  {!!item.productImage && <Card.Cover source={{ uri: resolveImageUrl(item.productImage) }} style={{ height: 120 }} />}
                   <Card.Content>
                     <Text style={{ fontSize: 18, fontWeight: '700' }}>{item.productName}</Text>
                     <Text>
@@ -181,7 +182,7 @@ export default function HomeScreen() {
               })}
             >
               <Card style={cardStyle}>
-                <Card.Cover source={{ uri: supplier.supplierImage }} style={{ height: 90 }} />
+                <Card.Cover source={{ uri: resolveImageUrl(supplier.supplierImage) }} style={{ height: 90 }} />
                 <Card.Content>
                   <Text>{supplier.supplierName}</Text>
                 </Card.Content>
@@ -235,7 +236,7 @@ const quickActions: { icon: string; label: string; route: string; params?: objec
   { icon: 'barn', label: 'Fazendas', route: 'FarmRegistration' },
   { icon: 'radar', label: 'Monitoramento', route: 'DevicesTelemetryScreen' },
   { icon: 'robot', label: 'PlantGuard AI', route: 'PlantGuardAI' },
-  { icon: 'barcode-scan', label: 'Rastrear', route: 'ProductListForTrace' },
+  { icon: 'qrcode', label: 'Rastreabilidade', route: 'LotList' },
   { icon: 'leaf', label: 'Agri Precision', route: 'PrecisionAgriculture' },
   { icon: 'cog', label: 'Opções', route: 'Options' },
 ];

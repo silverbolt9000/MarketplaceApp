@@ -11,7 +11,9 @@ import { getProduct } from '../services/middleware/mongodb-api-connections';
 import { Product, PRODUCT_TYPE_LABEL, productOrigin, sellerOf } from '../models/Product';
 import { useAuth } from '../context/AuthContext';
 import { whatsappNumber } from '../utils/regex/Regex';
+import { LotService, lotPublicUrl } from '../services/lotService';
 import { styles } from '../styles/productdetail';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 type ProductDetailScreenRouteProp = RouteProp<RootStackParamList, 'ProductDetail'>;
 type ProductDetailScreenNavigationProp = StackNavigationProp<RootStackParamList, 'ProductDetail'>;
@@ -30,6 +32,11 @@ export const ProductDetailScreen: React.FC = () => {
   const [error, setError] = useState('');
   const [quantityText, setQuantityText] = useState('1');
   const [proposalText, setProposalText] = useState('');
+  const [lot, setLot] = useState<{ code: string; crop: string; harvest?: string } | null>(null);
+
+  useEffect(() => {
+    LotService.byProduct(route.params.productId).then(setLot);
+  }, [route.params.productId]);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -125,7 +132,7 @@ export const ProductDetailScreen: React.FC = () => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Card style={styles.card}>
-        {!!product.productImage && <Card.Cover source={{ uri: product.productImage }} style={styles.image} />}
+        {!!product.productImage && <Card.Cover source={{ uri: resolveImageUrl(product.productImage) }} style={styles.image} />}
         <Card.Content>
           <View style={styles.headerRow}>
             <Title style={styles.title}>{product.productName}</Title>
@@ -151,6 +158,11 @@ export const ProductDetailScreen: React.FC = () => {
               {seller && <Paragraph>- Fornecedor: {seller.supplierName}</Paragraph>}
               {!!origin && <Paragraph>- Local: {origin}</Paragraph>}
             </>
+          )}
+          {lot && (
+            <Button icon="qrcode" mode="outlined" style={{ marginTop: 8 }} onPress={() => Linking.openURL(lotPublicUrl(lot.code))}>
+              Rastreável: ver origem e etapas
+            </Button>
           )}
           {Object.entries(product.details ?? {}).map(([key, value]) => (
             <Paragraph key={key}>- {key}: {String(value)}</Paragraph>
