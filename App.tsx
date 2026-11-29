@@ -8,6 +8,7 @@ import { store } from './redux/store';
 
 import { HeaderProvider, useHeader } from './context/HeaderContext';
 import { AlertsProvider } from './context/AlertsContext';
+import { NotificationsProvider } from './context/NotificationsContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 import AppNavigator from './navigation/AppNavigator';
@@ -68,7 +69,9 @@ const AppContent = () => {
   return (
     <HeaderProvider>
       <AlertsProvider>
-        <NavigationWithHeaderSync />
+        <NotificationsProvider>
+          <NavigationWithHeaderSync />
+        </NotificationsProvider>
       </AlertsProvider>
     </HeaderProvider>
   );
